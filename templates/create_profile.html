@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Create Profile — MigrantHealth{% endblock %}
+{% block head_extra %}
+<style>
+    .section-header { font-family:'Sora',sans-serif; font-size:0.82rem; font-weight:800; text-transform:uppercase; letter-spacing:0.07em; color:var(--primary); border-bottom:2px solid var(--primary-light); padding-bottom:0.5rem; margin-bottom:1.25rem; margin-top:1.5rem; display:flex; align-items:center; gap:8px; }
+    .section-header:first-child { margin-top:0; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="card p-4">
+            <h3 style="font-family:'Sora',sans-serif; font-weight:800; margin-bottom:0.25rem;" data-i18n="profile_title">👷 Create Your Health Profile</h3>
+            <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:1.5rem;"><span data-i18n="profile_desc">Fill in your details once. You'll get a unique Worker ID + QR code valid across all of India.</span></p>
+            <form method="POST">
+                <div class="section-header"><span>📋</span> Personal Details</div>
+                <div class="row g-3 mb-2">
+                    <div class="col-md-6"><label class="form-label" data-i18n="profile_full_name">Full Name *</label><input type="text" name="name" class="form-control" placeholder="Ramesh Kumar" required></div>
+                    <div class="col-md-3"><label class="form-label" data-i18n="profile_age">Age *</label><input type="number" name="age" class="form-control" placeholder="28" min="18" max="70" required></div>
+                    <div class="col-md-3"><label class="form-label" data-i18n="profile_gender">Gender *</label><select name="gender" class="form-select" required><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+                    <div class="col-md-3"><label class="form-label" data-i18n="profile_blood">Blood Group *</label><select name="blood_group" class="form-select" required><option value="">Select</option>{% for bg in ['A+','A-','B+','B-','O+','O-','AB+','AB-'] %}<option>{{ bg }}</option>{% endfor %}</select></div>
+                    <div class="col-md-4"><label class="form-label" data-i18n="profile_phone">Phone Number *</label><input type="tel" name="phone" class="form-control" placeholder="9876543210" required></div>
+                </div>
+
+                <div class="section-header"><span>📍</span> Location Details</div>
+                <div class="row g-3 mb-2">
+                    <div class="col-md-6"><label class="form-label" data-i18n="profile_home_state">Home State (Native) *</label><select name="home_state" class="form-select" required><option value="">Select</option>{% for s in states %}<option>{{ s }}</option>{% endfor %}</select></div>
+                    <div class="col-md-6"><label class="form-label" data-i18n="profile_home_district">Home District</label><input type="text" name="home_district" class="form-control" placeholder="e.g. Patna"></div>
+                    <div class="col-md-6"><label class="form-label" data-i18n="profile_current_state">Current State (Work location) *</label><select name="current_state" class="form-select" required><option value="">Select</option>{% for s in states %}<option>{{ s }}</option>{% endfor %}</select></div>
+                    <div class="col-md-6"><label class="form-label" data-i18n="profile_current_city">Current City *</label><input type="text" name="current_city" class="form-control" placeholder="e.g. Kochi" required></div>
+                </div>
+
+                <div class="section-header"><span>🏗️</span> Work Details</div>
+                <div class="row g-3 mb-2">
+                    <div class="col-md-6"><label class="form-label" data-i18n="profile_employer">Employer / Company</label><input type="text" name="employer_name" class="form-control" data-i18n-placeholder="profile_employer_placeholder" placeholder="ABC Construction Co."></div>
+                    <div class="col-md-6"><label class="form-label" data-i18n="profile_work_type">Type of Work *</label><select name="work_type" class="form-select" required><option value="">Select</option>{% for wt in ['Construction','Factory Worker','Domestic Worker','Agriculture','Transport Driver','Mining','Textile/Garment','Security Guard','Hospitality','Other'] %}<option>{{ wt }}</option>{% endfor %}</select></div>
+                </div>
+
+                <div class="section-header"><span>🆘</span> Emergency Contact</div>
+                <div class="row g-3 mb-2">
+                    <div class="col-md-6"><label class="form-label" data-i18n="profile_emergency_name">Contact Name *</label><input type="text" name="emergency_contact_name" class="form-control" data-i18n-placeholder="profile_emergency_name_placeholder" placeholder="Family member name" required></div>
+                    <div class="col-md-6"><label class="form-label" data-i18n="profile_emergency_phone">Contact Phone *</label><input type="tel" name="emergency_contact_phone" class="form-control" placeholder="9876543210" required></div>
+                </div>
+
+                <div class="section-header"><span>🩺</span> Medical Information</div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6"><label class="form-label" data-i18n="profile_known_allergies">Known Allergies</label><input type="text" name="allergies" class="form-control" data-i18n-placeholder="profile_allergies_placeholder" placeholder="e.g. Penicillin, Dust (or None)"></div>
+                    <div class="col-md-6"><label class="form-label" data-i18n="profile_chronic">Chronic Diseases / Conditions</label><input type="text" name="chronic_diseases" class="form-control" data-i18n-placeholder="profile_chronic_placeholder" placeholder="e.g. Diabetes, BP (or None)"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold py-3">
+                    <i class="bi bi-check-circle-fill me-2"></i>Save Profile & Get My Worker ID
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

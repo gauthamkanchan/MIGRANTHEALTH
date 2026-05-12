@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard — MigrantHealth{% endblock %}
+
+{% block head_extra %}
+<style>
+.dash-hero{position:relative;overflow:hidden;border-radius:24px;padding:2rem;background:linear-gradient(135deg,#052e3f 0%,#0e7490 54%,#22c55e 100%);color:#fff;box-shadow:0 24px 70px rgba(8,51,68,.28);margin-bottom:1.4rem}
+.dash-hero:before{content:"";position:absolute;inset:auto -70px -120px auto;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.13)}
+.dash-hero:after{content:"";position:absolute;right:46px;top:36px;width:96px;height:96px;border:18px solid rgba(255,255,255,.16);border-radius:50%}
+.hero-content{position:relative;z-index:1;max-width:760px}
+.eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.13em;font-weight:800;color:rgba(255,255,255,.72)}
+.hero-title{font-family:'Sora',sans-serif;font-size:clamp(1.7rem,4vw,3rem);font-weight:800;line-height:1.08;margin:.35rem 0}
+.hero-sub{color:rgba(255,255,255,.82);font-size:.98rem;margin:0 0 1.25rem}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.75rem}
+.hero-actions .btn{border-radius:12px;padding:.8rem 1rem}
+.btn-glass{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff}
+.btn-glass:hover{background:rgba(255,255,255,.22);color:#fff}
+.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-bottom:1.4rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:1.15rem;box-shadow:var(--shadow-sm)}
+.stat-icon{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,var(--primary),#16a34a);font-size:1.15rem;margin-bottom:.8rem}
+.stat-value{font-family:'Sora',sans-serif;font-size:1.55rem;font-weight:800;line-height:1;color:var(--text)}
+.stat-label{font-size:.82rem;color:var(--text-muted);font-weight:700;margin-top:.25rem}
+.action-card{height:100%;display:flex;gap:1rem;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:1.25rem;text-decoration:none;color:var(--text);box-shadow:var(--shadow-sm);transition:all .22s}
+.action-card:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:var(--shadow-md);color:var(--text)}
+.action-card .icon{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:var(--primary-light);color:var(--primary);font-size:1.35rem;flex-shrink:0}
+.action-title{font-family:'Sora',sans-serif;font-weight:800;margin-bottom:.25rem}
+.action-desc{font-size:.84rem;color:var(--text-muted);margin:0}
+.table{color:var(--text);margin:0}
+.table thead th{background:var(--bg);color:var(--text-muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:800;border-bottom:2px solid var(--border);padding:.8rem 1rem}
+.table td{padding:.85rem 1rem;border-color:var(--border);vertical-align:middle;font-size:.88rem}
+.table tbody tr:hover{background:var(--primary-light)}
+.wid-badge{background:var(--primary-light);color:var(--primary);padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:800;font-family:'Sora',sans-serif}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}
+.count-badge{background:var(--primary-light);color:var(--primary);padding:4px 11px;border-radius:999px;font-size:.75rem;font-weight:800}
+.empty-state{text-align:center;padding:3.2rem 1rem;color:var(--text-muted)}
+.empty-state i{font-size:3.2rem;color:var(--primary);display:block;margin-bottom:.8rem}
+@media(max-width:767px){.dash-hero{padding:1.35rem}.stat-grid{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.hero-actions .btn{width:100%}}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="dash-hero">
+    <div class="hero-content">
+        <div class="eyebrow">MigrantHealth Doctor Console</div>
+        <h1 class="hero-title">Welcome, Dr. {{ name }}</h1>
+        <p class="hero-sub">Search patients by registered name or ID, request consent, and attend approved cases with fast clinical record entry.</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('search_worker') }}" class="btn btn-light fw-bold"><i class="bi bi-search-heart-fill me-2"></i>Find Patient</a>
+            <a href="{{ url_for('add_record_select') }}" class="btn btn-glass fw-bold"><i class="bi bi-journal-plus me-2"></i>Add Record</a>
+        </div>
+    </div>
+</section>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-file-medical"></i></div>
+        <div class="stat-value">{{ records|length }}</div>
+        <div class="stat-label">Recent records by you</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-search-heart"></i></div>
+        <div class="stat-value">2-way</div>
+        <div class="stat-label">Patient name or ID search</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-shield-check"></i></div>
+        <div class="stat-value">Consent</div>
+        <div class="stat-label">Protected case access</div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <a href="{{ url_for('search_worker') }}" class="action-card">
+            <span class="icon"><i class="bi bi-person-vcard"></i></span>
+            <span>
+                <div class="action-title">Search Patient</div>
+                <p class="action-desc">Find a patient by registered name or MigrantHealth ID, then open their consent and case record view.</p>
+            </span>
+        </a>
+    </div>
+    <div class="col-md-6">
+        <a href="{{ url_for('add_record_select') }}" class="action-card">
+            <span class="icon"><i class="bi bi-clipboard2-pulse"></i></span>
+            <span>
+                <div class="action-title">Attend Approved Case</div>
+                <p class="action-desc">Select a consent-approved patient and add diagnosis, treatment, medicines, and follow-up details.</p>
+            </span>
+        </a>
+    </div>
+</div>
+
+<div class="card p-4">
+    <div class="section-head">
+        <div>
+            <h5 style="font-family:'Sora',sans-serif;font-weight:800;margin:0;">
+                <i class="bi bi-activity me-2" style="color:var(--primary)"></i>Recent Case Records
+            </h5>
+            <div style="color:var(--text-muted);font-size:.86rem">Latest health records submitted from your account</div>
+        </div>
+        <span class="count-badge">{{ records|length }}</span>
+    </div>
+
+    {% if records %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th data-i18n="doctor_date">Date</th>
+                    <th>Patient</th>
+                    <th>Patient ID</th>
+                    <th data-i18n="doctor_diagnosis">Diagnosis</th>
+                    <th data-i18n="doctor_hospital">Hospital</th>
+                    <th>State</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.date }}</td>
+                    <td><strong>{{ record.worker_name }}</strong></td>
+                    <td><span class="wid-badge">{{ record.worker_id }}</span></td>
+                    <td>{{ record.diagnosis }}</td>
+                    <td>{{ record.hospital_name }}</td>
+                    <td>{{ record.state }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-journal-medical"></i>
+        <strong>No records yet.</strong>
+        <div>Search for a patient and attend their case after consent approval.</div>
+        <a href="{{ url_for('search_worker') }}" class="btn btn-primary mt-3"><i class="bi bi-search me-2"></i>Find Patient</a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

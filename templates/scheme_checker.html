@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Govt Schemes — MigrantHealth{% endblock %}
+{% block content %}
+<div style="max-width:860px;margin:0 auto">
+  <div style="margin-bottom:1.75rem">
+    <div style="font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800">🏛️ Government Scheme Eligibility</div>
+    <div style="color:var(--text-muted);font-size:.87rem">Schemes you qualify for based on your age, work, and income.</div>
+  </div>
+
+  {% if schemes %}
+  <div style="background:#dcfce7;border:1px solid #86efac;border-radius:var(--radius-sm);padding:.85rem 1rem;margin-bottom:1.5rem;color:#14532d;font-weight:600">
+    <i class="bi bi-check-circle-fill me-2"></i>You are eligible for {{ schemes|length }} government scheme(s)!
+  </div>
+  <div class="row g-3 mb-4">
+    {% for scheme in schemes %}
+    <div class="col-md-6">
+      <div class="card p-4 h-100" style="border-left:4px solid var(--primary)">
+        <div style="font-size:1.5rem;margin-bottom:.5rem">{{ scheme.icon }}</div>
+        <div style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:.35rem">{{ scheme.name }}</div>
+        <div style="font-size:.85rem;color:var(--text-muted);margin-bottom:.85rem">{{ scheme.description }}</div>
+        <div style="font-size:.8rem;background:var(--surface2);border-radius:var(--radius-sm);padding:.6rem .85rem;margin-bottom:.75rem;border:1px solid var(--border)">
+          <strong>How to apply:</strong> {{ scheme.how_to_apply }}
+        </div>
+        <a href="{{ scheme.link }}" target="_blank" class="btn btn-outline-primary btn-sm mt-auto"><i class="bi bi-box-arrow-up-right me-1"></i>Official Website</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card p-5 text-center mb-4">
+    <span style="font-size:3rem;display:block;margin-bottom:1rem">📋</span>
+    <p class="text-muted">{% if profile %}No schemes automatically matched. Check all schemes below.{% else %}Create your profile to see personalised scheme eligibility.{% endif %}</p>
+    {% if not profile %}<a href="{{ url_for('create_worker_profile') }}" class="btn btn-primary">Create Profile</a>{% endif %}
+  </div>
+  {% endif %}
+
+  <h5 style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:1rem">All Available Schemes</h5>
+  <div class="row g-3">
+    {% for scheme in all_schemes %}
+    <div class="col-md-6">
+      <div class="card p-3">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <span style="font-size:1.4rem;flex-shrink:0">{{ scheme.icon }}</span>
+          <div>
+            <div style="font-weight:700;font-size:.9rem;margin-bottom:.2rem">{{ scheme.name }}</div>
+            <div style="font-size:.8rem;color:var(--text-muted)">{{ scheme.description }}</div>
+            <a href="{{ scheme.link }}" target="_blank" style="font-size:.76rem;color:var(--primary)">Learn more →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="mt-3 text-center"><a href="{{ url_for('worker_dashboard') }}" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-2"></i>Back to Dashboard</a></div>
+</div>
+{% endblock %}

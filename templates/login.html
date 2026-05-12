@@ -1,0 +1,553 @@
+{% extends "base.html" %}
+{% block title %}Login — MigrantHealth India{% endblock %}
+
+{% block head_extra %}
+<style>
+    .auth-wrapper{min-height:calc(100vh - 200px);display:flex;align-items:center;justify-content:center;padding:2rem 0}
+    .auth-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow-lg);width:100%;max-width:460px;overflow:hidden}
+
+    /* Card header with logo */
+    .auth-card-top{background:linear-gradient(135deg,#0e7490,var(--primary));padding:1.75rem 2.5rem 1.5rem;color:white;position:relative;overflow:hidden}
+    .auth-card-top::before{content:'';position:absolute;top:-50px;right:-50px;width:160px;height:160px;background:rgba(255,255,255,.06);border-radius:50%}
+    .auth-card-top::after{content:'';position:absolute;bottom:-30px;left:-20px;width:100px;height:100px;background:rgba(255,255,255,.04);border-radius:50%}
+    .auth-logo-row{display:flex;align-items:center;gap:14px;margin-bottom:1.1rem;position:relative}
+    .auth-logo-img{height:36px;width:auto;filter:brightness(0) invert(1);flex-shrink:0}
+    .auth-logo-divider{width:1px;height:28px;background:rgba(255,255,255,.25);flex-shrink:0}
+    .auth-card-badge{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75);background:rgba(255,255,255,.12);border-radius:20px;padding:3px 10px}
+    .auth-title{font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:700;color:white;margin-bottom:.25rem;position:relative}
+    .auth-subtitle{font-size:.84rem;opacity:.8;position:relative}
+    .auth-body{padding:1.75rem 2.5rem}
+
+    /* Tabs */
+    .login-tabs{display:flex;background:var(--bg);border-radius:14px;padding:4px;gap:4px;margin-bottom:1.5rem}
+    .login-tab{flex:1;padding:.6rem .5rem;border:none;border-radius:10px;font-weight:600;font-size:.82rem;cursor:pointer;background:transparent;color:var(--text-muted);transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px}
+    .login-tab svg{flex-shrink:0;opacity:.55;transition:opacity .2s}
+    .login-tab.active{background:var(--surface);color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+    .login-tab.active svg{opacity:1}
+
+    /* Phone input */
+    .phone-input-group{display:flex;gap:8px}
+    .country-code{display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:.65rem 1rem;font-weight:700;color:var(--text);white-space:nowrap;font-size:.88rem}
+
+    /* OTP boxes */
+    .otp-boxes{display:flex;gap:10px;justify-content:center;margin:.5rem 0}
+    .otp-box{width:52px;height:56px;text-align:center;font-size:1.4rem;font-weight:700;font-family:'Sora',sans-serif;border:2px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);transition:all .2s}
+    .otp-box:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,107,138,.12);outline:none}
+    .otp-box.filled{border-color:var(--primary)}
+    .otp-timer{font-size:.82rem;color:var(--text-muted);text-align:center;margin-top:.75rem}
+    .resend-btn{color:var(--primary);font-weight:700;cursor:pointer;background:none;border:none;padding:0;font-family:inherit;font-size:inherit;display:none}
+
+    /* Info box */
+    .info-box{background:var(--primary-light);border:1px solid rgba(26,107,138,.2);border-radius:10px;padding:.85rem 1rem;font-size:.82rem;color:var(--primary);display:flex;gap:8px;align-items:flex-start;margin-bottom:1.25rem}
+    [data-theme="dark"] .info-box{background:rgba(26,107,138,.1);border-color:rgba(26,107,138,.25)}
+    .form-control{border-radius:10px}
+
+    /* Worker method chooser */
+    .method-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:.5rem}
+    .worker-method-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:1.1rem .75rem;border:1.5px solid var(--border);border-radius:14px;background:var(--surface);cursor:pointer;transition:all .2s;width:100%;text-align:center}
+    .worker-method-btn:hover,.worker-method-btn:focus{border-color:var(--primary);background:var(--primary-light);outline:none}
+    .worker-method-btn.method-otp:hover,.worker-method-btn.method-otp:focus{border-color:#1e6fb5;background:#eff6ff}
+    .method-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--primary-light)}
+    .method-icon.otp-icon{background:#eff6ff}
+    .method-title{font-weight:700;font-size:.85rem;color:var(--text);line-height:1.25}
+    .method-sub{font-size:.72rem;color:var(--text-muted)}
+
+    /* 4-digit PIN boxes */
+    .pin-row{display:flex;gap:12px;justify-content:center;margin:.75rem 0 .25rem}
+    .pin-box{width:60px;height:64px;text-align:center;font-size:1.8rem;font-weight:700;font-family:'Sora',sans-serif;border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);transition:all .2s}
+    .pin-box:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,107,138,.12);outline:none}
+    .pin-box.filled{border-color:var(--primary)}
+
+    /* Popup */
+    .otp-popup-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;opacity:0;pointer-events:none;transition:opacity .25s}
+    .otp-popup-overlay.show{opacity:1;pointer-events:auto}
+    .otp-popup{background:var(--surface);border-radius:24px;padding:2rem 2rem 1.5rem;max-width:320px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);transform:scale(.85);transition:transform .25s}
+    .otp-popup-overlay.show .otp-popup{transform:scale(1)}
+    .otp-popup-icon{margin-bottom:.75rem;display:flex;align-items:center;justify-content:center}
+    .otp-popup-icon svg{width:72px;height:72px}
+    .otp-popup-title{font-family:'Sora',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:.4rem}
+    .otp-popup-msg{color:var(--text-muted);font-size:.9rem;margin-bottom:1.25rem}
+    .otp-popup-btn{border-radius:12px;font-weight:700;padding:.6rem 2rem}
+
+    .section-divider{border-color:var(--border);margin:1.5rem 0}
+    .back-link{background:none;border:none;color:var(--text-muted);font-size:.82rem;font-weight:600;cursor:pointer;padding:0;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:.5rem}
+    .back-link:hover{color:var(--text)}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+
+        <!-- Card Header -->
+        <div class="auth-card-top">
+            <div class="auth-logo-row">
+                <img src="{{ url_for('static', filename='logo.svg') }}" alt="MigrantHealth India" class="auth-logo-img">
+                <div class="auth-logo-divider"></div>
+                <span class="auth-card-badge">Secure Login</span>
+            </div>
+            <div class="auth-title" data-i18n="login_title">Welcome Back</div>
+            <div class="auth-subtitle" id="loginSubtitle" data-i18n="login_worker_subtitle">Login with your mobile number</div>
+        </div>
+
+        <div class="auth-body">
+
+            <!-- Tabs -->
+            <div class="login-tabs">
+                <button class="login-tab active" id="tabWorker" onclick="switchTab('worker')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a8 8 0 0 1 16 0v3"/></svg>
+                    <span data-i18n="login_tab_worker">Migrant Worker</span>
+                </button>
+                <button class="login-tab" id="tabPro" onclick="switchTab('pro')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+                    <span data-i18n="login_tab_pro">Doctor / Admin</span>
+                </button>
+            </div>
+
+            <!-- ===== WORKER LOGIN ===== -->
+            <div id="workerLogin">
+
+                <!-- Method Chooser -->
+                <div id="workerMethodChooser">
+                    <p class="mb-3" style="font-size:.82rem;color:var(--text-muted);display:flex;align-items:center;gap:6px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 6v4"/><circle cx="12" cy="14" r="1"/></svg>
+                        <span data-i18n="login_enter_mobile">Enter your mobile number</span>
+                    </p>
+                    <div class="mb-3">
+                        <div class="phone-input-group">
+                            <div class="country-code">
+                                <!-- Indian flag stripes inline -->
+                                <svg width="22" height="15" viewBox="0 0 22 15" style="border-radius:2px;flex-shrink:0">
+                                    <rect width="22" height="5" fill="#FF9933"/>
+                                    <rect y="5" width="22" height="5" fill="#fff"/>
+                                    <rect y="10" width="22" height="5" fill="#138808"/>
+                                    <circle cx="11" cy="7.5" r="2.2" fill="none" stroke="#000080" stroke-width=".6"/>
+                                </svg>
+                                +91
+                            </div>
+                            <input type="tel" id="phoneInput" class="form-control" style="padding:.7rem 1rem;font-size:1rem;"
+                                   placeholder="9876543210" maxlength="10" pattern="[6-9][0-9]{9}"
+                                   data-i18n-placeholder="login_mobile">
+                        </div>
+                    </div>
+                    <div class="method-grid">
+                        <button type="button" class="worker-method-btn" onclick="chooseMethod('password')">
+                            <div class="method-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2"/>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                </svg>
+                            </div>
+                            <span class="method-title" data-i18n="login_know_pin">I know my Password</span>
+                            <span class="method-sub" data-i18n="login_know_pin_sub">Enter 4-digit PIN</span>
+                        </button>
+                        <button type="button" class="worker-method-btn method-otp" onclick="chooseMethod('otp')">
+                            <div class="method-icon otp-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1e6fb5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="5" y="2" width="14" height="20" rx="2"/>
+                                    <line x1="12" y1="18" x2="12.01" y2="18" stroke-width="3"/>
+                                </svg>
+                            </div>
+                            <span class="method-title" data-i18n="login_use_otp">Use OTP</span>
+                            <span class="method-sub" data-i18n="login_use_otp_sub">Get code on phone</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PIN Login -->
+                <div id="pwdLoginSection" style="display:none;">
+                    <form id="loginForm" method="POST">
+                        <input type="hidden" name="login_type" value="worker">
+                        <input type="hidden" name="otp_verified" id="otpVerifiedField" value="false">
+                        <input type="hidden" name="phone_full" id="phoneFullField">
+                        <input type="hidden" name="worker_login_method" value="password">
+                        <input type="hidden" name="worker_pin" id="workerPinField">
+
+                        <div class="info-box">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;margin-top:1px"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-width="3"/></svg>
+                            <div><span data-i18n="login_logging_in_as">Logging in as</span>&nbsp;<strong id="pwdDisplayPhone"></strong></div>
+                        </div>
+
+                        <label class="form-label text-center d-block" style="font-size:.88rem;" data-i18n="login_enter_pin">Enter your 4-digit PIN</label>
+                        <div class="pin-row">
+                            <input class="pin-box" type="password" maxlength="1" data-pidx="0" inputmode="numeric" autocomplete="off">
+                            <input class="pin-box" type="password" maxlength="1" data-pidx="1" inputmode="numeric" autocomplete="off">
+                            <input class="pin-box" type="password" maxlength="1" data-pidx="2" inputmode="numeric" autocomplete="off">
+                            <input class="pin-box" type="password" maxlength="1" data-pidx="3" inputmode="numeric" autocomplete="off">
+                        </div>
+
+                        <button type="button" class="btn btn-primary w-100 py-3 fw-bold mt-3" onclick="submitPinLogin()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:7px;vertical-align:-2px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <span data-i18n="login_submit">Login</span>
+                        </button>
+                        <button type="button" class="back-link" onclick="resetWorkerMethod()">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+                            <span data-i18n="login_back">Back</span>
+                        </button>
+                        <div class="text-center mt-2" style="font-size:.82rem;">
+                            <span style="color:var(--text-muted);" data-i18n="login_forgot_pin">Forgot PIN?</span>
+                            <a href="#" onclick="chooseMethod('otp');return false;" style="color:var(--primary);font-weight:700;margin-left:4px;" data-i18n="login_use_otp_instead">Use OTP instead</a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- OTP Login -->
+                <div id="otpLoginSection" style="display:none;">
+                    <div id="otpStep1">
+                        <form id="otpLoginForm" method="POST">
+                            <input type="hidden" name="login_type" value="worker">
+                            <input type="hidden" name="otp_verified" id="otpVerifiedField2" value="false">
+                            <input type="hidden" name="phone_full" id="phoneFullField2">
+                            <input type="hidden" name="worker_login_method" value="otp">
+
+                            <div class="info-box">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;margin-top:1px"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-width="3"/></svg>
+                                <div><span data-i18n="login_otp_will_send">OTP will be sent to</span>&nbsp;<strong id="otpDisplayPhonePre"></strong></div>
+                            </div>
+                            <button type="button" id="sendOtpBtn" class="btn btn-primary w-100 py-3 fw-bold" onclick="sendOTP()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:7px;vertical-align:-2px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                <span data-i18n="login_send_otp">Send OTP</span>
+                            </button>
+                            <button type="button" class="back-link" onclick="resetWorkerMethod()">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+                                <span data-i18n="login_back">Back</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div id="otpStep2" style="display:none;">
+                        <div class="info-box">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            <div><span data-i18n="login_otp_sent_to">OTP sent to</span>&nbsp;<strong id="displayPhone"></strong></div>
+                        </div>
+                        <label class="form-label text-center d-block" data-i18n="login_otp_label">Enter 6-digit OTP</label>
+                        <div class="otp-boxes">
+                            <input class="otp-box" type="text" maxlength="1" data-idx="0" inputmode="numeric">
+                            <input class="otp-box" type="text" maxlength="1" data-idx="1" inputmode="numeric">
+                            <input class="otp-box" type="text" maxlength="1" data-idx="2" inputmode="numeric">
+                            <input class="otp-box" type="text" maxlength="1" data-idx="3" inputmode="numeric">
+                            <input class="otp-box" type="text" maxlength="1" data-idx="4" inputmode="numeric">
+                            <input class="otp-box" type="text" maxlength="1" data-idx="5" inputmode="numeric">
+                        </div>
+                        <div class="otp-timer">
+                            <span id="timerText"><span data-i18n="login_resend_in">Resend OTP in</span> <strong id="countdown">60</strong>s</span>
+                            <button class="resend-btn" id="resendBtn" onclick="resendOTP()" data-i18n="login_resend">Resend OTP</button>
+                        </div>
+                        <button type="button" id="verifyOtpBtn" class="btn btn-primary w-100 py-3 fw-bold mt-3" onclick="verifyOTP()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:7px;vertical-align:-2px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            <span data-i18n="login_verify">Verify &amp; Login</span>
+                        </button>
+                        <button type="button" class="back-link" onclick="goBack()">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+                            <span data-i18n="login_change_number">Change Number</span>
+                        </button>
+                    </div>
+
+                    <div id="otpStep3" style="display:none;text-align:center;padding:1.5rem 0;">
+                        <div style="display:flex;justify-content:center;margin-bottom:1rem;">
+                            <svg width="64" height="64" viewBox="0 0 72 72"><circle cx="36" cy="36" r="32" fill="#dcfce7"/><polyline points="22,36 31,45 50,26" stroke="#16a34a" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:1.1rem;color:var(--primary);margin-bottom:.5rem;" data-i18n="login_verified">Verified!</div>
+                        <div style="color:var(--text-muted);font-size:.88rem;margin-bottom:1.5rem;" data-i18n="login_logging_in">Logging you in...</div>
+                        <div class="spinner-border text-success" role="status"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ===== DOCTOR / ADMIN LOGIN ===== -->
+            <div id="proLogin" style="display:none;">
+                <form id="proLoginForm" method="POST" onsubmit="return validateProLogin()">
+                    <input type="hidden" name="login_type" value="pro">
+                    <div class="mb-3">
+                        <label class="form-label" data-i18n="login_email">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text" style="background:var(--bg);border-color:var(--border);border-right:none;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                            </span>
+                            <input type="email" name="email" id="proEmail" class="form-control form-control-lg"
+                                   style="border-left:none;" placeholder="doctor@example.com" required
+                                   data-i18n-placeholder="login_email">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" data-i18n="login_password">Password</label>
+                        <div class="input-group">
+                            <input type="password" name="password" id="proPassword" class="form-control form-control-lg"
+                                   placeholder="Your password" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePwd()">
+                                <i class="bi bi-eye" id="eyeIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn w-100 py-3 fw-bold" style="background:#1e6fb5;color:white;border-radius:12px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:7px;vertical-align:-2px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span data-i18n="login_submit">Login</span>
+                    </button>
+                </form>
+                <div class="mt-3 text-center">
+                    <a href="{{ url_for('forgot_password') }}" style="color:#1e6fb5;font-size:.84rem;font-weight:600;display:inline-flex;align-items:center;gap:5px;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span data-i18n="login_forgot_password">Forgot Password?</span>
+                    </a>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+            <p class="text-center mb-0" style="font-size:.87rem;color:var(--text-muted);">
+                <span data-i18n="login_new_here">New here?</span>
+                <a href="{{ url_for('register') }}" style="color:var(--primary);font-weight:700;margin-left:4px;" data-i18n="login_create_account">Create Account</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Popup -->
+<div class="otp-popup-overlay" id="loginPopupOverlay">
+    <div class="otp-popup">
+        <div class="otp-popup-icon">
+            <svg id="loginPopupSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+                <circle cx="36" cy="36" r="32" fill="#dcfce7"/>
+                <polyline points="22,36 31,45 50,26" stroke="#16a34a" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <div class="otp-popup-title" id="loginPopupTitle">Done</div>
+        <div class="otp-popup-msg" id="loginPopupMsg"></div>
+        <button class="btn btn-primary otp-popup-btn" id="loginPopupBtn" onclick="loginClosePopup()">OK</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let timerInterval = null;
+    let loginPopupCb  = null;
+
+    /* ---- TAB SWITCH ---- */
+    function switchTab(tab) {
+        const isWorker = tab === 'worker';
+        document.getElementById('tabWorker').classList.toggle('active', isWorker);
+        document.getElementById('tabPro').classList.toggle('active', !isWorker);
+        document.getElementById('workerLogin').style.display = isWorker ? 'block' : 'none';
+        document.getElementById('proLogin').style.display    = isWorker ? 'none'  : 'block';
+        const subtitleEl = document.getElementById('loginSubtitle');
+        const key = isWorker ? 'login_worker_subtitle' : 'login_pro_subtitle';
+        subtitleEl.setAttribute('data-i18n', key);
+        subtitleEl.textContent = t(key);
+    }
+
+    /* ---- PASSWORD TOGGLE ---- */
+    function togglePwd() {
+        const inp = document.getElementById('proPassword');
+        const icon = document.getElementById('eyeIcon');
+        if (inp.type === 'password') { inp.type = 'text'; icon.className = 'bi bi-eye-slash'; }
+        else { inp.type = 'password'; icon.className = 'bi bi-eye'; }
+    }
+
+    /* ---- PRO LOGIN ---- */
+    function validateProLogin() {
+        const email = document.getElementById('proEmail').value.trim();
+        const pwd   = document.getElementById('proPassword').value;
+        if (!email || !pwd) {
+            loginShowPopup(false, 'Required', 'Please enter your email and password.');
+            return false;
+        }
+        return true;
+    }
+
+    /* ---- POPUP ---- */
+    function loginShowPopup(success, title, msg, cb) {
+        const svg = document.getElementById('loginPopupSvg');
+        svg.innerHTML = success
+            ? '<circle cx="36" cy="36" r="32" fill="#dcfce7"/><polyline points="22,36 31,45 50,26" stroke="#16a34a" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+            : '<circle cx="36" cy="36" r="32" fill="#fee2e2"/><circle cx="36" cy="36" r="20" stroke="#ef4444" stroke-width="2.5" fill="none"/><line x1="26" y1="26" x2="46" y2="46" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/><line x1="46" y1="26" x2="26" y2="46" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>';
+        document.getElementById('loginPopupTitle').textContent = title;
+        document.getElementById('loginPopupMsg').textContent   = msg;
+        const btn = document.getElementById('loginPopupBtn');
+        btn.className   = (success ? 'btn btn-primary' : 'btn btn-danger') + ' otp-popup-btn';
+        btn.textContent = success ? 'OK' : 'Try Again';
+        loginPopupCb    = cb || null;
+        document.getElementById('loginPopupOverlay').classList.add('show');
+    }
+    function loginClosePopup() {
+        document.getElementById('loginPopupOverlay').classList.remove('show');
+        if (loginPopupCb) { loginPopupCb(); loginPopupCb = null; }
+    }
+
+    /* ---- METHOD CHOOSER ---- */
+    function chooseMethod(method) {
+        const phone = document.getElementById('phoneInput').value.trim();
+        if (!/^[6-9]\d{9}$/.test(phone)) {
+            loginShowPopup(false, 'Mobile Number', t('login_mobile_hint') || 'Please enter a valid 10-digit mobile number.');
+            return;
+        }
+        document.getElementById('workerMethodChooser').style.display = 'none';
+        if (method === 'password') {
+            document.getElementById('pwdLoginSection').style.display = 'block';
+            document.getElementById('pwdDisplayPhone').textContent   = '+91 ' + phone;
+            document.getElementById('phoneFullField').value          = '+91' + phone;
+            document.querySelectorAll('.pin-box')[0].focus();
+        } else {
+            document.getElementById('otpLoginSection').style.display  = 'block';
+            document.getElementById('otpDisplayPhonePre').textContent = '+91 ' + phone;
+            document.getElementById('phoneFullField2').value          = '+91' + phone;
+        }
+    }
+    function resetWorkerMethod() {
+        document.getElementById('workerMethodChooser').style.display = 'block';
+        document.getElementById('pwdLoginSection').style.display     = 'none';
+        document.getElementById('otpLoginSection').style.display     = 'none';
+        document.getElementById('otpStep1').style.display = 'block';
+        document.getElementById('otpStep2').style.display = 'none';
+        document.querySelectorAll('.pin-box').forEach(b => { b.value=''; b.classList.remove('filled'); });
+    }
+
+    /* ---- PIN BOX NAV ---- */
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.pin-box').forEach(function(box) {
+            box.addEventListener('input', function() {
+                this.value = this.value.replace(/\D/g,'').slice(-1);
+                const idx  = parseInt(this.dataset.pidx);
+                this.classList.toggle('filled', !!this.value);
+                if (this.value && idx < 3) document.querySelectorAll('.pin-box')[idx+1].focus();
+            });
+            box.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' && !this.value) {
+                    const idx = parseInt(this.dataset.pidx);
+                    if (idx > 0) document.querySelectorAll('.pin-box')[idx-1].focus();
+                }
+            });
+        });
+    });
+
+    /* ---- PIN SUBMIT ---- */
+    function submitPinLogin() {
+        const pin = Array.from(document.querySelectorAll('.pin-box')).map(b => b.value).join('');
+        if (pin.length !== 4) {
+            loginShowPopup(false, t('login_enter_pin'), 'Please enter all 4 digits of your PIN.');
+            return;
+        }
+        document.getElementById('workerPinField').value   = pin;
+        document.getElementById('otpVerifiedField').value = 'true';
+        document.getElementById('loginForm').submit();
+    }
+
+    /* ---- SEND OTP ---- */
+    async function sendOTP() {
+        const phone = document.getElementById('phoneInput').value.trim();
+        const btn   = document.getElementById('sendOtpBtn');
+        btn.disabled  = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>' + t('login_send_otp') + '…';
+        try {
+            const res  = await fetch('/api/send-otp', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({phone}) });
+            const json = await res.json();
+            if (json.success) {
+                document.getElementById('displayPhone').textContent = '+91 ' + phone;
+                document.getElementById('otpStep1').style.display   = 'none';
+                document.getElementById('otpStep2').style.display   = 'block';
+                startTimer();
+                document.querySelector('.otp-box').focus();
+                if (json.dev_otp) loginShowPopup(true, 'DEV MODE', 'Your OTP is: ' + json.dev_otp);
+            } else {
+                loginShowPopup(false, 'Send Failed', json.message || 'Failed to send OTP.');
+                btn.disabled  = false;
+                btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:7px;vertical-align:-2px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span data-i18n="login_send_otp">' + t('login_send_otp') + '</span>';
+            }
+        } catch(e) {
+            loginShowPopup(false, 'Network Error', 'Check your connection and try again.');
+            btn.disabled  = false;
+            btn.innerHTML = t('login_send_otp');
+        }
+    }
+
+    /* ---- OTP BOX NAV ---- */
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.otp-box').forEach(function(box) {
+            box.addEventListener('input', function() {
+                this.value = this.value.replace(/\D/g,'');
+                const idx  = parseInt(this.dataset.idx);
+                if (this.value && idx < 5) document.querySelectorAll('.otp-box')[idx+1].focus();
+                this.classList.toggle('filled', !!this.value);
+            });
+            box.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' && !this.value) {
+                    const idx = parseInt(this.dataset.idx);
+                    if (idx > 0) document.querySelectorAll('.otp-box')[idx-1].focus();
+                }
+            });
+        });
+    });
+
+    /* ---- VERIFY OTP ---- */
+    async function verifyOTP() {
+        const phone   = document.getElementById('phoneInput').value.trim();
+        const entered = Array.from(document.querySelectorAll('.otp-box')).map(b => b.value).join('');
+        if (entered.length !== 6) { loginShowPopup(false, 'Incomplete', 'Please enter all 6 digits.'); return; }
+        const btn = document.getElementById('verifyOtpBtn');
+        btn.disabled  = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>' + t('login_verify') + '…';
+        try {
+            const res  = await fetch('/api/verify-otp', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({phone, otp: entered}) });
+            const json = await res.json();
+            if (json.success) {
+                document.getElementById('otpVerifiedField2').value = 'true';
+                loginShowPopup(true, t('login_verified'), t('login_logging_in'), function() {
+                    document.getElementById('otpStep2').style.display = 'none';
+                    document.getElementById('otpStep3').style.display = 'block';
+                    clearInterval(timerInterval);
+                    setTimeout(() => document.getElementById('otpLoginForm').submit(), 800);
+                });
+            } else {
+                const boxes = document.querySelectorAll('.otp-box');
+                boxes.forEach(b => b.style.borderColor = '#ef4444');
+                loginShowPopup(false, 'Wrong OTP', json.message || 'Incorrect OTP. Please try again.', function() {
+                    boxes.forEach(b => { b.style.borderColor=''; b.value=''; b.classList.remove('filled'); });
+                    boxes[0].focus();
+                });
+                btn.disabled  = false;
+                btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:7px;vertical-align:-2px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>' + t('login_verify');
+            }
+        } catch(e) {
+            loginShowPopup(false, 'Network Error', 'Check your connection.');
+            btn.disabled  = false;
+            btn.innerHTML = t('login_verify');
+        }
+    }
+
+    /* ---- TIMER ---- */
+    function startTimer() {
+        let secs = 60; clearInterval(timerInterval);
+        document.getElementById('timerText').style.display = 'inline';
+        document.getElementById('resendBtn').style.display = 'none';
+        document.getElementById('countdown').textContent   = secs;
+        timerInterval = setInterval(function() {
+            secs--; document.getElementById('countdown').textContent = secs;
+            if (secs <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById('timerText').style.display = 'none';
+                document.getElementById('resendBtn').style.display = 'inline';
+            }
+        }, 1000);
+    }
+
+    async function resendOTP() {
+        const phone = document.getElementById('phoneInput').value.trim();
+        try {
+            const res  = await fetch('/api/send-otp', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({phone}) });
+            const json = await res.json();
+            if (json.success) {
+                startTimer();
+                document.querySelectorAll('.otp-box').forEach(b => { b.value=''; b.classList.remove('filled'); });
+                document.querySelectorAll('.otp-box')[0].focus();
+                if (json.dev_otp) loginShowPopup(true, 'DEV MODE', 'New OTP: ' + json.dev_otp);
+            } else { loginShowPopup(false, 'Resend Failed', json.message || 'Could not resend.'); }
+        } catch(e) { loginShowPopup(false, 'Network Error', 'Check your connection.'); }
+    }
+
+    function goBack() {
+        clearInterval(timerInterval);
+        document.getElementById('otpStep2').style.display = 'none';
+        document.getElementById('otpStep1').style.display = 'block';
+    }
+</script>
+{% endblock %}

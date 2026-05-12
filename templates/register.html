@@ -1,0 +1,697 @@
+{% extends "base.html" %}
+{% block title %}Register — MigrantHealth India{% endblock %}
+
+{% block head_extra %}
+<style>
+    .auth-wrapper {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 0;
+    }
+
+    .auth-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: var(--shadow-lg);
+        width: 100%;
+        max-width: 480px;
+        overflow: hidden;
+    }
+
+    .auth-card-top {
+        background: linear-gradient(135deg, var(--primary), #0e7490);
+        padding: 2rem 2.5rem 1.5rem;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-card-top::before {
+        content: '';
+        position: absolute;
+        top: -40px; right: -40px;
+        width: 140px; height: 140px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 50%;
+    }
+
+    .auth-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .auth-title { font-family: 'Sora', sans-serif; font-size: 1.6rem; font-weight: 700; }
+    .auth-subtitle { font-size: 0.9rem; opacity: 0.85; margin-top: 0.25rem; }
+
+    .auth-body { padding: 2rem 2.5rem; }
+
+    /* Steps */
+    .steps {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.8rem;
+        gap: 0;
+    }
+    .step { display: flex; flex-direction: column; align-items: center; }
+    .step-circle {
+        width: 32px; height: 32px;
+        border-radius: 50%;
+        background: var(--border);
+        color: var(--text-muted);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: 0.85rem;
+        transition: all 0.3s;
+    }
+    .step-circle.active { background: var(--primary); color: white; }
+    .step-circle.done { background: #22c55e; color: white; }
+    .step-label { font-size: 0.68rem; margin-top: 4px; color: var(--text-muted); }
+    .step-label.active { color: var(--primary); font-weight: 700; }
+    .step-line { flex: 1; height: 2px; background: var(--border); margin: 0 6px; margin-bottom: 18px; transition: all 0.3s; }
+    .step-line.done { background: #22c55e; }
+
+    /* Phone input */
+    .phone-input-group { display: flex; gap: 0.5rem; }
+    .country-code {
+        background: var(--border);
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+        white-space: nowrap;
+        display: flex; align-items: center;
+    }
+    .form-control { border-radius: 12px; }
+    .form-control-lg { border-radius: 12px; }
+
+    /* Role cards */
+    .role-cards { display: flex; gap: 0.6rem; }
+    .role-option { flex: 1; }
+    .role-option input[type="radio"] { display: none; }
+    .role-label {
+        display: flex; flex-direction: column; align-items: center;
+        padding: 0.75rem 0.5rem;
+        border: 2px solid var(--border);
+        border-radius: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+    }
+    .role-label:hover { border-color: var(--primary); background: rgba(6,182,212,0.04); }
+    .role-option input:checked + .role-label { border-color: var(--primary); background: rgba(6,182,212,0.08); }
+    .role-emoji { font-size: 1.6rem; }
+    .role-name  { font-size: 0.72rem; font-weight: 700; }
+
+    /* OTP boxes */
+    .otp-boxes { display: flex; gap: 0.5rem; justify-content: center; margin: 1rem 0; }
+    .otp-box {
+        width: 46px; height: 54px;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        text-align: center;
+        font-size: 1.4rem; font-weight: 700;
+        background: var(--surface);
+        color: var(--text);
+        transition: border-color 0.2s;
+    }
+    .otp-box:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(6,182,212,0.15); }
+    .otp-box.filled { border-color: var(--primary); }
+
+    .otp-timer { text-align: center; font-size: 0.83rem; color: var(--text-muted); margin-top: 0.5rem; }
+    .otp-timer .resend-btn {
+        background: none; border: none; color: var(--primary);
+        font-weight: 700; cursor: pointer; padding: 0;
+    }
+
+    .section-divider { border-color: var(--border); margin: 1.5rem 0; }
+
+    /* 4-digit PIN boxes for worker registration */
+    .reg-pin-box{width:58px;height:62px;text-align:center;font-size:1.6rem;font-weight:700;font-family:'Sora',sans-serif;border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);transition:all .2s}
+    .reg-pin-box:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(15,123,77,.12);outline:none}
+    .reg-pin-box.filled{border-color:var(--primary)}
+    #workerPinSection{animation:fadeIn .3s ease}
+
+    /* Email/password section */
+    .credentials-section {
+        display: none;
+        animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+
+    /* OTP Popup Modal */
+    .otp-popup-overlay {
+        position: fixed; inset: 0;
+        background: rgba(0,0,0,0.5);
+        display: flex; align-items: center; justify-content: center;
+        z-index: 9999;
+        opacity: 0; pointer-events: none;
+        transition: opacity 0.25s;
+    }
+    .otp-popup-overlay.show { opacity: 1; pointer-events: auto; }
+    .otp-popup {
+        background: var(--surface);
+        border-radius: 24px;
+        padding: 2rem 2rem 1.5rem;
+        max-width: 320px; width: 90%;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        transform: scale(0.85);
+        transition: transform 0.25s;
+    }
+    .otp-popup-overlay.show .otp-popup { transform: scale(1); }
+    .otp-popup-icon { margin-bottom: 0.75rem; display:flex;align-items:center;justify-content:center; }
+    .otp-popup-icon svg { width:72px;height:72px; }
+    .otp-popup-title { font-family: 'Sora', sans-serif; font-size: 1.25rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .otp-popup-msg { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem; }
+    .otp-popup-btn { border-radius: 12px; font-weight: 700; padding: 0.6rem 2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <!-- Top Banner -->
+        <div class="auth-card-top">
+            <div class="auth-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 3H8L6 7h12l-2-4z"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+            </div>
+            <div class="auth-title" data-i18n="register_title">Create Account</div>
+            <div class="auth-subtitle" id="authSubtitle">Register with your mobile number</div>
+        </div>
+
+        <!-- Body -->
+        <div class="auth-body">
+            <!-- Step Indicator -->
+            <div class="steps" id="stepIndicator">
+                <div class="step">
+                    <div class="step-circle active" id="sc1">1</div>
+                    <div class="step-label active" id="sl1">Details</div>
+                </div>
+                <div class="step-line" id="line1"></div>
+                <div class="step">
+                    <div class="step-circle" id="sc2">2</div>
+                    <div class="step-label" id="sl2">Verify OTP</div>
+                </div>
+                <div class="step-line" id="line2"></div>
+                <div class="step">
+                    <div class="step-circle" id="sc3">3</div>
+                    <div class="step-label" id="sl3">Done!</div>
+                </div>
+            </div>
+
+            <!-- STEP 1: User Details -->
+            <div id="step1">
+                <form method="POST" id="regForm">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="name" class="form-control form-control-lg"
+                               placeholder="e.g. Ramesh Kumar" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Mobile Number</label>
+                        <div class="phone-input-group">
+                            <div class="country-code">🇮🇳 +91</div>
+                            <input type="tel" name="phone" id="phoneInput" class="form-control form-control-lg"
+                                   placeholder="9876543210" maxlength="10"
+                                   pattern="[0-9]{10}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">I am registering as</label>
+                        <div class="role-cards">
+                            <div class="role-option">
+                                <input type="radio" name="role" value="worker" id="roleWorker" checked onchange="onRoleChange()">
+                                <label class="role-label" for="roleWorker">
+                                    <span class="role-emoji"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/><line x1="12" y1="12" x2="12" y2="12.01"/></svg></span>
+                                    <span class="role-name">Migrant Worker</span>
+                                </label>
+                            </div>
+                            <div class="role-option">
+                                <input type="radio" name="role" value="doctor" id="roleDoctor" onchange="onRoleChange()">
+                                <label class="role-label" for="roleDoctor">
+                                    <span class="role-emoji"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 1 0 0 10A5 5 0 0 0 12 2z"/><path d="M20 21a8 8 0 1 0-16 0"/><line x1="12" y1="14" x2="12" y2="20"/><line x1="9" y1="17" x2="15" y2="17"/></svg></span>
+                                    <span class="role-name">Doctor</span>
+                                </label>
+                            </div>
+                            <div class="role-option">
+                                <input type="radio" name="role" value="admin" id="roleAdmin" onchange="onRoleChange()">
+                                <label class="role-label" for="roleAdmin">
+                                    <span class="role-emoji"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 17l9 5 9-5"/><path d="M3 12l9 5 9-5"/></svg></span>
+                                    <span class="role-name">Admin</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4-digit PIN — shown only for Migrant Workers -->
+                    <div id="workerPinSection" class="mb-3">
+                        <label class="form-label fw-bold">
+                            🔢 Set a 4-digit PIN
+                        </label>
+                        <div style="background:var(--primary-light);border:1px solid rgba(15,123,77,.18);border-radius:10px;padding:.7rem 1rem;font-size:.82rem;color:var(--primary);margin-bottom:.75rem;">
+                            <i class="bi bi-info-circle-fill me-1"></i>
+                            Choose any 4 numbers you can remember easily. You will use this to login.
+                        </div>
+                        <div style="display:flex;gap:12px;justify-content:center;margin:.5rem 0;">
+                            <input class="reg-pin-box" type="password" maxlength="1" data-pidx="0" inputmode="numeric" autocomplete="off">
+                            <input class="reg-pin-box" type="password" maxlength="1" data-pidx="1" inputmode="numeric" autocomplete="off">
+                            <input class="reg-pin-box" type="password" maxlength="1" data-pidx="2" inputmode="numeric" autocomplete="off">
+                            <input class="reg-pin-box" type="password" maxlength="1" data-pidx="3" inputmode="numeric" autocomplete="off">
+                        </div>
+                        <div class="text-center mt-2" style="font-size:.8rem;color:var(--text-muted);">
+                            Confirm PIN
+                        </div>
+                        <div style="display:flex;gap:12px;justify-content:center;margin:.5rem 0;">
+                            <input class="reg-pin-box" type="password" maxlength="1" data-cpidx="0" inputmode="numeric" autocomplete="off">
+                            <input class="reg-pin-box" type="password" maxlength="1" data-cpidx="1" inputmode="numeric" autocomplete="off">
+                            <input class="reg-pin-box" type="password" maxlength="1" data-cpidx="2" inputmode="numeric" autocomplete="off">
+                            <input class="reg-pin-box" type="password" maxlength="1" data-cpidx="3" inputmode="numeric" autocomplete="off">
+                        </div>
+                        <div id="pinMatchMsg" class="form-text text-center"></div>
+                        <input type="hidden" name="worker_pin" id="workerPinField">
+                    </div>
+
+                    <!-- Email + Password — shown only for doctor/admin -->
+                    <div class="credentials-section" id="credentialsSection">
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" name="email" id="emailInput" class="form-control form-control-lg"
+                                   placeholder="doctor@example.com">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <div class="input-group">
+                                <input type="password" name="password" id="passwordInput" class="form-control form-control-lg"
+                                       placeholder="Min 8 characters">
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePwd('passwordInput',this)">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Confirm Password</label>
+                            <div class="input-group">
+                                <input type="password" name="confirm_password" id="confirmPasswordInput" class="form-control form-control-lg"
+                                       placeholder="Re-enter password">
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePwd('confirmPasswordInput',this)">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div id="pwdMatchMsg" class="form-text"></div>
+                        </div>
+                    </div>
+
+                    <!-- Hidden fields -->
+                    <input type="hidden" name="otp_verified" id="otpVerifiedField" value="false">
+                    <input type="hidden" name="phone_full" id="phoneFullField">
+
+                    <button type="button" class="btn btn-primary w-100 py-3 fw-bold"
+                            onclick="sendOTP()" id="sendOtpBtn">
+                        <i class="bi bi-send-fill me-2"></i>Send OTP
+                    </button>
+                </form>
+            </div>
+
+            <!-- STEP 2: OTP Verification -->
+            <div id="step2" style="display:none;">
+                <p class="text-center" style="color:var(--text-muted); font-size:0.9rem;">
+                    OTP sent to <strong id="displayPhone"></strong>
+                </p>
+
+                <div class="otp-boxes" id="otpBoxes">
+                    <input class="otp-box" type="text" maxlength="1" data-idx="0" inputmode="numeric">
+                    <input class="otp-box" type="text" maxlength="1" data-idx="1" inputmode="numeric">
+                    <input class="otp-box" type="text" maxlength="1" data-idx="2" inputmode="numeric">
+                    <input class="otp-box" type="text" maxlength="1" data-idx="3" inputmode="numeric">
+                    <input class="otp-box" type="text" maxlength="1" data-idx="4" inputmode="numeric">
+                    <input class="otp-box" type="text" maxlength="1" data-idx="5" inputmode="numeric">
+                </div>
+
+                <div class="otp-timer">
+                    <span id="timerText">Resend OTP in <strong id="countdown">60</strong>s</span>
+                    <button class="resend-btn" id="resendBtn" style="display:none;" onclick="resendOTP()">Resend OTP</button>
+                </div>
+
+                <button type="button" class="btn btn-primary w-100 py-3 fw-bold mt-3"
+                        onclick="verifyOTP()" id="verifyBtn">
+                    <i class="bi bi-shield-check-fill me-2"></i>Verify OTP
+                </button>
+
+                <button type="button" class="btn btn-outline-secondary w-100 mt-2"
+                        onclick="goBackToStep1()">
+                    ← Change Number
+                </button>
+            </div>
+
+            <!-- STEP 3: Success (auto-submit) -->
+            <div id="step3" style="display:none; text-align:center; padding: 1rem 0;">
+                <div style="margin-bottom:1rem;display:flex;justify-content:center"><svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="32" fill="#dcfce7"/><circle cx="36" cy="36" r="20" stroke="#22c55e" stroke-width="2.5" fill="none"/><polyline points="24,36 32,44 48,28" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div style="font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--primary);">Phone Verified!</div>
+                <div style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Creating your account...</div>
+                <div class="spinner-border text-success" role="status"></div>
+            </div>
+
+            <hr class="section-divider">
+            <p class="text-center mb-0" style="font-size:0.87rem; color: var(--text-muted);">
+                Already have an account?
+                <a href="{{ url_for('login') }}" style="color: var(--primary); font-weight: 700;">Sign In</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- OTP Result Popup -->
+<div class="otp-popup-overlay" id="otpPopupOverlay">
+    <div class="otp-popup">
+        <div class="otp-popup-icon" id="popupIcon"><svg id="regPopupSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><circle cx="36" cy="36" r="32" fill="#dcfce7"/><circle cx="36" cy="36" r="20" stroke="#22c55e" stroke-width="2.5" fill="none"/><polyline points="24,36 32,44 48,28" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="otp-popup-title" id="popupTitle">OTP Verified!</div>
+        <div class="otp-popup-msg" id="popupMsg">Your phone number has been verified.</div>
+        <button class="btn btn-primary otp-popup-btn" id="popupBtn" onclick="closePopup()">Continue</button>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let timerInterval = null;
+    let popupCallback = null;
+
+    // ---- ROLE CHANGE: show/hide PIN (worker) vs email+password (doctor/admin) ----
+    function onRoleChange() {
+        const role = document.querySelector('input[name="role"]:checked').value;
+        const sec  = document.getElementById('credentialsSection');
+        const pinSec = document.getElementById('workerPinSection');
+        const emailInput = document.getElementById('emailInput');
+        const pwdInput   = document.getElementById('passwordInput');
+        const cpwdInput  = document.getElementById('confirmPasswordInput');
+        if (role === 'doctor' || role === 'admin') {
+            sec.style.display    = 'block';
+            pinSec.style.display = 'none';
+            emailInput.required  = true;
+            pwdInput.required    = true;
+            cpwdInput.required   = true;
+        } else {
+            sec.style.display    = 'none';
+            pinSec.style.display = 'block';
+            emailInput.required  = false;
+            pwdInput.required    = false;
+            cpwdInput.required   = false;
+        }
+    }
+
+    // ---- PASSWORD TOGGLE ----
+    function togglePwd(inputId, btn) {
+        const inp = document.getElementById(inputId);
+        if (inp.type === 'password') {
+            inp.type = 'text';
+            btn.innerHTML = '<i class="bi bi-eye-slash"></i>';
+        } else {
+            inp.type = 'password';
+            btn.innerHTML = '<i class="bi bi-eye"></i>';
+        }
+    }
+
+    // ---- PASSWORD MATCH ----
+    document.addEventListener('DOMContentLoaded', function() {
+        const pwd  = document.getElementById('passwordInput');
+        const cpwd = document.getElementById('confirmPasswordInput');
+        const msg  = document.getElementById('pwdMatchMsg');
+        function checkMatch() {
+            if (!cpwd.value) { msg.textContent = ''; return; }
+            if (pwd.value === cpwd.value) { msg.textContent = '✓ Passwords match'; msg.style.color = '#22c55e'; }
+            else { msg.textContent = '✗ Passwords do not match'; msg.style.color = '#ef4444'; }
+        }
+        pwd.addEventListener('input', checkMatch);
+        cpwd.addEventListener('input', checkMatch);
+
+        // ---- PIN BOX NAVIGATION (set) ----
+        document.querySelectorAll('.reg-pin-box[data-pidx]').forEach(function(box) {
+            box.addEventListener('input', function() {
+                this.value = this.value.replace(/\D/g,'').slice(-1);
+                const idx = parseInt(this.dataset.pidx);
+                this.classList.toggle('filled', !!this.value);
+                if (this.value && idx < 3) document.querySelectorAll('.reg-pin-box[data-pidx]')[idx+1].focus();
+                checkPinMatch();
+            });
+            box.addEventListener('keydown', function(e) {
+                if (e.key==='Backspace' && !this.value) {
+                    const idx = parseInt(this.dataset.pidx);
+                    if (idx > 0) document.querySelectorAll('.reg-pin-box[data-pidx]')[idx-1].focus();
+                }
+            });
+        });
+
+        // ---- PIN BOX NAVIGATION (confirm) ----
+        document.querySelectorAll('.reg-pin-box[data-cpidx]').forEach(function(box) {
+            box.addEventListener('input', function() {
+                this.value = this.value.replace(/\D/g,'').slice(-1);
+                const idx = parseInt(this.dataset.cpidx);
+                this.classList.toggle('filled', !!this.value);
+                if (this.value && idx < 3) document.querySelectorAll('.reg-pin-box[data-cpidx]')[idx+1].focus();
+                checkPinMatch();
+            });
+            box.addEventListener('keydown', function(e) {
+                if (e.key==='Backspace' && !this.value) {
+                    const idx = parseInt(this.dataset.cpidx);
+                    if (idx > 0) document.querySelectorAll('.reg-pin-box[data-cpidx]')[idx-1].focus();
+                }
+            });
+        });
+    });
+
+    function getPinValue(attr) {
+        return Array.from(document.querySelectorAll(`.reg-pin-box[${attr}]`)).map(b => b.value).join('');
+    }
+
+    function checkPinMatch() {
+        const pin  = getPinValue('data-pidx');
+        const cpin = getPinValue('data-cpidx');
+        const msg  = document.getElementById('pinMatchMsg');
+        if (!cpin) { msg.textContent = ''; return; }
+        if (pin === cpin && pin.length === 4) { msg.textContent = '✓ PIN match'; msg.style.color = '#22c55e'; }
+        else { msg.textContent = '✗ PINs do not match'; msg.style.color = '#ef4444'; }
+    }
+
+    // ---- OTP POPUP ----
+    function showPopup(success, title, msg, callback) {
+        const svg = document.getElementById('regPopupSvg');
+        if (success) {
+            svg.innerHTML = '<circle cx="36" cy="36" r="32" fill="#dcfce7"/><circle cx="36" cy="36" r="20" stroke="#22c55e" stroke-width="2.5" fill="none"/><polyline points="24,36 32,44 48,28" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+        } else {
+            svg.innerHTML = '<circle cx="36" cy="36" r="32" fill="#fee2e2"/><circle cx="36" cy="36" r="20" stroke="#ef4444" stroke-width="2.5" fill="none"/><line x1="26" y1="26" x2="46" y2="46" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/><line x1="46" y1="26" x2="26" y2="46" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>';
+        }
+        document.getElementById('popupTitle').textContent = title.replace(' ✅','').replace(' ❌','');
+        document.getElementById('popupMsg').textContent = msg;
+        const btn = document.getElementById('popupBtn');
+        btn.className = success ? 'btn btn-primary otp-popup-btn' : 'btn btn-danger otp-popup-btn';
+        btn.textContent = success ? 'Continue' : 'Try Again';
+        popupCallback = callback || null;
+        document.getElementById('otpPopupOverlay').classList.add('show');
+    }
+
+    function closePopup() {
+        document.getElementById('otpPopupOverlay').classList.remove('show');
+        if (popupCallback) { popupCallback(); popupCallback = null; }
+    }
+
+    // ---- SEND OTP ----
+    async function sendOTP() {
+        const phone = document.getElementById('phoneInput').value.trim();
+        if (!/^[6-9]\d{9}$/.test(phone)) {
+            showPopup(false, 'Invalid Number', 'Please enter a valid 10-digit Indian mobile number.');
+            return;
+        }
+
+        // Validate credentials before sending OTP
+        const role = document.querySelector('input[name="role"]:checked').value;
+        if (role === 'doctor' || role === 'admin') {
+            const email = document.getElementById('emailInput').value.trim();
+            const pwd   = document.getElementById('passwordInput').value;
+            const cpwd  = document.getElementById('confirmPasswordInput').value;
+            if (!email) { showPopup(false, 'Email Required', 'Please enter your email address.'); return; }
+            if (pwd.length < 8) { showPopup(false, 'Weak Password', 'Password must be at least 8 characters.'); return; }
+            if (pwd !== cpwd) { showPopup(false, 'Password Mismatch', 'Passwords do not match. Please re-enter.'); return; }
+        } else {
+            // Worker: validate 4-digit PIN
+            const pin  = getPinValue('data-pidx');
+            const cpin = getPinValue('data-cpidx');
+            if (pin.length !== 4) { showPopup(false, 'Set Your PIN', 'Please enter a 4-digit PIN.'); return; }
+            if (pin !== cpin) { showPopup(false, 'PIN Mismatch', 'Your PINs do not match. Please re-enter.'); return; }
+            document.getElementById('workerPinField').value = pin;
+        }
+
+        const btn = document.getElementById('sendOtpBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sending…';
+        try {
+            const res = await fetch('/api/send-otp', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({phone})
+            });
+            const json = await res.json();
+            if (json.success) {
+                document.getElementById('displayPhone').textContent = `+91 ${phone}`;
+                document.getElementById('phoneFullField').value = `+91${phone}`;
+                document.getElementById('step1').style.display = 'none';
+                document.getElementById('step2').style.display = 'block';
+                updateStepUI(2);
+                startTimer();
+                document.querySelector('.otp-box').focus();
+                if (json.dev_otp) {
+                    showPopup(true, 'DEV MODE', `Your OTP is: ${json.dev_otp}`);
+                }
+            } else {
+                showPopup(false, 'Failed to Send', json.message || 'Could not send OTP. Try again.');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-send-fill me-2"></i>Send OTP';
+            }
+        } catch(e) {
+            showPopup(false, 'Network Error', 'Check your internet connection and try again.');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-send-fill me-2"></i>Send OTP';
+        }
+    }
+
+    // ---- OTP BOX NAVIGATION ----
+    document.querySelectorAll('.otp-box').forEach(function(box) {
+        box.addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '');
+            const idx = parseInt(this.dataset.idx);
+            if (this.value && idx < 5) {
+                document.querySelectorAll('.otp-box')[idx + 1].focus();
+            }
+            if (this.value) this.classList.add('filled');
+            else this.classList.remove('filled');
+        });
+        box.addEventListener('keydown', function(e) {
+            if (e.key === 'Backspace' && !this.value) {
+                const idx = parseInt(this.dataset.idx);
+                if (idx > 0) document.querySelectorAll('.otp-box')[idx - 1].focus();
+            }
+        });
+    });
+
+    // ---- VERIFY OTP ----
+    async function verifyOTP() {
+        const phone = document.getElementById('phoneInput').value.trim();
+        const boxes = document.querySelectorAll('.otp-box');
+        const entered = Array.from(boxes).map(b => b.value).join('');
+
+        if (entered.length !== 6) {
+            showPopup(false, 'Incomplete OTP', 'Please enter all 6 digits of the OTP.');
+            return;
+        }
+        const btn = document.getElementById('verifyBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Verifying…';
+        try {
+            const res = await fetch('/api/verify-otp', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({phone, otp: entered})
+            });
+            const json = await res.json();
+            if (json.success) {
+                document.getElementById('otpVerifiedField').value = 'true';
+                showPopup(true, 'OTP Verified!', 'Your phone number has been verified successfully.', function() {
+                    document.getElementById('step2').style.display = 'none';
+                    document.getElementById('step3').style.display = 'block';
+                    updateStepUI(3);
+                    clearInterval(timerInterval);
+                    setTimeout(() => { document.getElementById('regForm').submit(); }, 1000);
+                });
+            } else {
+                boxes.forEach(b => { b.style.borderColor = '#ef4444'; });
+                setTimeout(() => {
+                    boxes.forEach(b => { b.style.borderColor = ''; b.value = ''; b.classList.remove('filled'); });
+                    boxes[0].focus();
+                }, 800);
+                showPopup(false, 'Wrong OTP', json.message || 'The OTP you entered is incorrect. Please try again.', function() {
+                    boxes.forEach(b => { b.style.borderColor = ''; b.value = ''; b.classList.remove('filled'); });
+                    boxes[0].focus();
+                });
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-shield-check-fill me-2"></i>Verify OTP';
+            }
+        } catch(e) {
+            showPopup(false, 'Network Error', 'Check your connection and try again.');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-shield-check-fill me-2"></i>Verify OTP';
+        }
+    }
+
+    // ---- TIMER ----
+    function startTimer() {
+        let secs = 60;
+        clearInterval(timerInterval);
+        document.getElementById('timerText').style.display = 'inline';
+        document.getElementById('resendBtn').style.display = 'none';
+        document.getElementById('countdown').textContent = secs;
+        timerInterval = setInterval(function() {
+            secs--;
+            document.getElementById('countdown').textContent = secs;
+            if (secs <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById('timerText').style.display = 'none';
+                document.getElementById('resendBtn').style.display = 'inline';
+            }
+        }, 1000);
+    }
+
+    async function resendOTP() {
+        const phone = document.getElementById('phoneInput').value.trim();
+        try {
+            const res = await fetch('/api/send-otp', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({phone})
+            });
+            const json = await res.json();
+            if (json.success) {
+                startTimer();
+                document.querySelectorAll('.otp-box').forEach(b => { b.value = ''; b.classList.remove('filled'); });
+                document.querySelectorAll('.otp-box')[0].focus();
+                if (json.dev_otp) showPopup(true, 'DEV MODE', `New OTP: ${json.dev_otp}`);
+            } else {
+                showPopup(false, 'Resend Failed', json.message || 'Could not resend OTP.');
+            }
+        } catch(e) { showPopup(false, 'Network Error', 'Check your connection.'); }
+    }
+
+    function goBackToStep1() {
+        clearInterval(timerInterval);
+        document.getElementById('step2').style.display = 'none';
+        document.getElementById('step1').style.display = 'block';
+        updateStepUI(1);
+    }
+
+    // ---- STEP INDICATOR ----
+    function updateStepUI(step) {
+        for (let i = 1; i <= 3; i++) {
+            const circle = document.getElementById('sc' + i);
+            const label  = document.getElementById('sl' + i);
+            if (i < step) {
+                circle.className = 'step-circle done';
+                circle.innerHTML = '✓';
+                label.className = 'step-label';
+            } else if (i === step) {
+                circle.className = 'step-circle active';
+                circle.textContent = i;
+                label.className = 'step-label active';
+            } else {
+                circle.className = 'step-circle';
+                circle.textContent = i;
+                label.className = 'step-label';
+            }
+        }
+        for (let i = 1; i <= 2; i++) {
+            const line = document.getElementById('line' + i);
+            if (i < step) line.className = 'step-line done';
+            else line.className = 'step-line';
+        }
+    }
+</script>
+{% endblock %}

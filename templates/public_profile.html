@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Emergency Info — MigrantHealth{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4" style="border:2px solid #ef4444;">
+            <h3 style="font-family:'Sora',sans-serif; font-weight:800; color:#ef4444; text-align:center; margin-bottom:0.5rem;" data-i18n="public_title">🆘 Emergency Health Info</h3>
+            <p style="text-align:center; color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem;"><span data-i18n="public_subtitle">Basic emergency info. Full medical records require doctor login.</span></p>
+
+            <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:1.25rem; margin-bottom:1rem;">
+                <h4 style="font-family:'Sora',sans-serif; font-weight:800; margin-bottom:1rem;">{{ profile.name }}</h4>
+                <div style="display:grid; gap:0.75rem; font-size:0.9rem;">
+                    <div><span style="color:var(--text-muted); font-weight:600;">Worker ID:</span> <strong>{{ profile.worker_id }}</strong></div>
+                    <div><span style="color:var(--text-muted); font-weight:600;">Blood Group:</span> <span style="background:#fee2e2; color:#7f1d1d; padding:3px 12px; border-radius:6px; font-weight:800; font-size:1rem;">{{ profile.blood_group }}</span></div>
+                    {% if profile.allergies and profile.allergies != 'None' %}
+                    <div style="background:#fef3c7; border:1px solid #fcd34d; border-radius:8px; padding:0.6rem 1rem; color:#78350f; font-weight:600;">⚠️ Allergies: {{ profile.allergies }}</div>
+                    {% endif %}
+                </div>
+                <hr style="border-color:var(--border); margin:1rem 0;">
+                <div style="font-size:0.9rem;">
+                    <div style="font-weight:700; margin-bottom:0.5rem;" data-i18n="public_emergency">🆘 Emergency Contact</div>
+                    <div>{{ profile.emergency_contact_name }}</div>
+                    <a href="tel:{{ profile.emergency_contact_phone }}" style="color:var(--primary); font-size:1.1rem; font-weight:800; font-family:'Sora',sans-serif;">📞 {{ profile.emergency_contact_phone }}</a>
+                </div>
+            </div>
+
+            <div style="background:var(--teal-light); border:1px solid rgba(14,116,144,0.2); border-radius:10px; padding:0.85rem 1rem; font-size:0.82rem; color:var(--teal); margin-bottom:1rem;">
+                <strong data-i18n="public_for_doctors">For doctors:</strong> <span data-i18n="public_doctor_login_desc">Login to view full health history and add records.</span>
+            </div>
+
+            <a href="{{ url_for('login') }}" class="btn btn-primary w-100 fw-bold">
+                <i class="bi bi-shield-lock me-2"></i>Doctor Login — View Full Records
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

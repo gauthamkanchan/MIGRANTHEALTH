@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+{% block title %}Add Health Record — MigrantHealth{% endblock %}
+
+{% block head_extra %}
+<style>
+/* ── Form sections ── */
+.section-header {
+  font-family: 'Sora', sans-serif; font-size: 0.8rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.07em; color: var(--primary);
+  border-bottom: 2px solid var(--primary-light); padding-bottom: 0.5rem;
+  margin-bottom: 1.25rem; margin-top: 1.5rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.worker-info-bar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  background: var(--primary-light); border: 1px solid rgba(26,107,138,0.2);
+  border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 1.5rem; font-size: 0.85rem;
+}
+[data-theme="dark"] .worker-info-bar { background: rgba(15,123,77,0.1); }
+.blood-badge {
+  background: #fee2e2; color: #7f1d1d;
+  padding: 3px 10px; border-radius: 6px; font-weight: 800; font-size: 0.8rem;
+}
+[data-theme="dark"] .blood-badge { background: #2d0808; color: #fca5a5; }
+.allergy-warning {
+  background: #fef3c7; border: 1px solid #fcd34d;
+  border-radius: 8px; padding: 4px 10px; color: #78350f; font-size: 0.8rem; font-weight: 600;
+}
+[data-theme="dark"] .allergy-warning { background: #2d1b00; border-color: #92400e; color: #fcd34d; }
+
+/* ── Worker selector ── */
+.selector-card {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 16px; overflow: hidden; margin-bottom: 1.25rem;
+}
+.selector-header {
+  background: var(--primary); padding: 0.9rem 1.25rem;
+  display: flex; align-items: center; gap: 10px;
+}
+.selector-header-title {
+  font-family: 'Sora', sans-serif; font-size: 0.88rem; font-weight: 800;
+  color: #fff; margin: 0;
+}
+.selector-header-sub { font-size: 0.72rem; color: rgba(255,255,255,0.75); margin-left: auto; }
+
+.search-wrap { padding: 0.9rem 1rem 0.6rem; border-bottom: 1px solid var(--border); position: relative; }
+.search-wrap input { padding-left: 2.5rem !important; background: var(--surface); color: var(--text); border-color: var(--border); }
+.search-wrap input::placeholder { color: var(--text-muted); }
+.search-wrap input:focus { background: var(--surface); color: var(--text); border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,107,138,0.12); }
+.search-icon-abs { position: absolute; left: 1.85rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; font-size: 0.88rem; }
+
+.worker-list-wrap {
+  max-height: 300px; overflow-y: auto;
+}
+.worker-list-wrap::-webkit-scrollbar { width: 5px; }
+.worker-list-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.wrow {
+  display: flex; align-items: center; gap: 12px;
+  padding: 0.72rem 1.1rem; cursor: pointer;
+  border-bottom: 1px solid var(--border); transition: background 0.14s;
+  position: relative;
+}
+.wrow:last-child { border-bottom: none; }
+.wrow:hover { background: var(--primary-light); }
+[data-theme="dark"] .wrow:hover { background: rgba(26,107,138,0.12); }
+.wrow.active {
+  background: var(--primary-light);
+  border-left: 3px solid var(--primary);
+}
+[data-theme="dark"] .wrow.active { background: rgba(26,107,138,0.18); }
+.wrow.no-consent { opacity: 0.55; cursor: not-allowed; }
+.wrow.no-consent:hover { background: transparent; }
+[data-theme="dark"] .wrow.no-consent:hover { background: transparent; }
+
+.wavatar {
+  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Sora', sans-serif; font-size: 0.9rem; font-weight: 800;
+  color: white; background: var(--primary);
+}
+.wrow.no-consent .wavatar { background: var(--border); color: var(--text-muted); }
+
+.wrow-name { font-weight: 700; font-size: 0.87rem; color: var(--text); line-height: 1.2; }
+.wrow-id   { font-size: 0.7rem; color: var(--primary); font-weight: 700; font-family: 'Sora', sans-serif; margin-top: 1px; }
+.wrow-right { margin-left: auto; text-align: right; flex-shrink: 0; }
+.consent-ok  { font-size: 0.65rem; background: #dcfce7; color: #14532d; border-radius: 5px; padding: 2px 7px; font-weight: 700; }
+.consent-no  { font-size: 0.65rem; background: #fef3c7; color: #78350f; border-radius: 5px; padding: 2px 7px; font-weight: 700; }
+[data-theme="dark"] .consent-ok { background: #052e16; color: #6ee7b7; }
+[data-theme="dark"] .consent-no { background: #2d1b00; color: #fcd34d; }
+
+.no-results {
+  text-align: center; padding: 2.5rem 1rem; color: var(--text-muted); font-size: 0.84rem;
+}
+.no-results i { font-size: 2rem; display: block; margin-bottom: 0.5rem; opacity: 0.5; }
+
+/* selected worker bottom bar */
+.selected-bar {
+  padding: 0.9rem 1.1rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface2);
+  display: flex; align-items: center; gap: 12px;
+}
+[data-theme="dark"] .selected-bar { background: var(--surface2); }
+.selected-bar .sw-info { flex: 1; min-width: 0; }
+.selected-bar .sw-name { font-weight: 700; font-size: 0.88rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.selected-bar .sw-id   { font-size: 0.72rem; color: var(--primary); font-family: 'Sora', sans-serif; font-weight: 700; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9 col-md-11">
+    <div class="card p-4">
+      <h3 style="font-family:'Sora',sans-serif;font-weight:800;margin-bottom:1.5rem;">
+        🩺 Add Health Record
+      </h3>
+
+      <!-- ══════════ WORKER SELECTOR (always visible) ══════════ -->
+      <div class="selector-card">
+        <div class="selector-header">
+          <i class="bi bi-people-fill" style="font-size:1.1rem;color:rgba(255,255,255,0.9)"></i>
+          <span class="selector-header-title">Select Worker</span>
+          <span class="selector-header-sub">
+            {% if all_workers %}{{ all_workers|length }} worker{% if all_workers|length != 1 %}s{% endif %} registered{% endif %}
+          </span>
+        </div>
+
+        <div class="search-wrap">
+          <i class="bi bi-search search-icon-abs"></i>
+          <input type="text" id="wsearch" class="form-control"
+            placeholder="Search by name or Worker ID…"
+            oninput="filterWorkers(this.value)"
+            autocomplete="off">
+        </div>
+
+        <div class="worker-list-wrap" id="wlist">
+          {% if all_workers %}
+            {% for w in all_workers %}
+              {% set has_consent = w.worker_id in (approved_ids or []) %}
+              <div class="wrow {% if not has_consent %}no-consent{% endif %} {% if profile and profile.worker_id == w.worker_id %}active{% endif %}"
+                id="wrow-{{ w.worker_id }}"
+                data-name="{{ w.name|lower|default('') }}"
+                data-wid="{{ w.worker_id|lower|default('') }}"
+                data-consent="{{ 'yes' if has_consent else 'no' }}"
+                {% if has_consent %}
+                  onclick="goToWorker('{{ w.worker_id }}')"
+                {% else %}
+                  onclick="noConsentAlert('{{ w.name|e }}')"
+                {% endif %}>
+                <div class="wavatar">{{ (w.name or '?')[0]|upper }}</div>
+                <div style="flex:1;min-width:0;">
+                  <div class="wrow-name">{{ w.name }}</div>
+                  <div class="wrow-id">{{ w.worker_id }}</div>
+                </div>
+                <div class="wrow-right">
+                  {% if has_consent %}
+                    <span class="consent-ok">✓ Consent</span>
+                  {% else %}
+                    <span class="consent-no">No Consent</span>
+                  {% endif %}
+                  {% if w.blood_group %}
+                    <div style="margin-top:3px;">
+                      <span class="blood-badge" style="font-size:0.62rem;padding:1px 7px;">{{ w.blood_group }}</span>
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="no-results">
+              <i class="bi bi-person-x"></i>
+              No workers registered yet.
+            </div>
+          {% endif %}
+          <div class="no-results" id="noResultsMsg" style="display:none;">
+            <i class="bi bi-search"></i>
+            No workers match your search.
+          </div>
+        </div>
+
+        {% if profile %}
+        <div class="selected-bar">
+          <i class="bi bi-person-check-fill" style="color:var(--primary);font-size:1.2rem;flex-shrink:0;"></i>
+          <div class="sw-info">
+            <div class="sw-name">{{ profile.name }}</div>
+            <div class="sw-id">{{ profile.worker_id }}</div>
+          </div>
+          <span class="badge bg-success fw-bold" style="font-size:0.72rem;">Selected</span>
+        </div>
+        {% else %}
+        <div class="selected-bar" id="selectedBar" style="display:none;">
+          <i class="bi bi-person-check-fill" style="color:var(--primary);font-size:1.2rem;flex-shrink:0;"></i>
+          <div class="sw-info">
+            <div class="sw-name" id="selName">—</div>
+            <div class="sw-id" id="selId">—</div>
+          </div>
+          <a href="#" id="selBtn" class="btn btn-primary btn-sm fw-bold">
+            Add Record <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if not profile %}
+      <div style="text-align:center;color:var(--text-muted);font-size:0.8rem;padding:0.5rem 0 0.25rem;">
+        <i class="bi bi-info-circle me-1"></i>
+        Workers shown in <span style="opacity:0.5;">grey</span> need consent approval before you can add records.
+      </div>
+      {% endif %}
+
+      <!-- ══════════ HEALTH RECORD FORM (only when worker selected) ══════════ -->
+      {% if profile %}
+      <div class="worker-info-bar">
+        <i class="bi bi-person-fill" style="color:var(--primary)"></i>
+        <strong>{{ profile.name }}</strong>
+        <span style="color:var(--text-muted)">|</span>
+        <span style="font-family:'Sora',sans-serif;font-weight:700;color:var(--primary);font-size:0.82rem;">{{ profile.worker_id }}</span>
+        <span style="color:var(--text-muted)">|</span>
+        <span class="blood-badge">{{ profile.blood_group or '?' }}</span>
+        {% if profile.allergies and profile.allergies != 'None' %}
+        <span class="allergy-warning">⚠️ {{ profile.allergies }}</span>
+        {% endif %}
+      </div>
+
+      <form method="POST">
+        <div class="section-header"><span>📅</span> Visit Details</div>
+        <div class="row g-3 mb-1">
+          <div class="col-md-4">
+            <label class="form-label">Visit Date *</label>
+            <input type="date" name="date" class="form-control" required>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Hospital / Clinic Name *</label>
+            <input type="text" name="hospital_name" class="form-control" placeholder="e.g. Government General Hospital" required>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label">City *</label>
+            <input type="text" name="city" class="form-control" placeholder="e.g. Ernakulam" required>
+          </div>
+          <div class="col-md-7">
+            <label class="form-label">State *</label>
+            <select name="state" class="form-select" required>
+              <option value="">Select State</option>
+              {% for s in states %}<option>{{ s }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="section-header"><span>🔬</span> Medical Details</div>
+        <div class="row g-3 mb-1">
+          <div class="col-12">
+            <label class="form-label">Symptoms *</label>
+            <textarea name="symptoms" class="form-control" rows="2" placeholder="Describe what the patient reported..." required></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Diagnosis *</label>
+            <input type="text" name="diagnosis" class="form-control" placeholder="e.g. Viral Fever, Fracture, Hypertension" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Treatment Given *</label>
+            <textarea name="treatment" class="form-control" rows="2" placeholder="Describe the treatment..." required></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Medicines Prescribed</label>
+            <textarea name="medicines" class="form-control" rows="2" placeholder="e.g. Paracetamol 500mg x 3 days, ORS..."></textarea>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Follow-up Date</label>
+            <input type="date" name="follow_up_date" class="form-control">
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Additional Notes</label>
+            <input type="text" name="notes" class="form-control" placeholder="Any other important notes...">
+          </div>
+        </div>
+
+        <div class="d-flex gap-3 mt-4">
+          <button type="submit" class="btn btn-primary btn-lg fw-bold px-5">
+            <i class="bi bi-save-fill me-2"></i>Save Health Record
+          </button>
+          <a href="{{ url_for('add_record_select') }}" class="btn btn-outline-secondary btn-lg">
+            Cancel
+          </a>
+        </div>
+      </form>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<script>
+function filterWorkers(q) {
+  q = q.toLowerCase().trim();
+  var rows = document.querySelectorAll('#wlist .wrow');
+  var anyVisible = false;
+  rows.forEach(function(r) {
+    var name = r.dataset.name || '';
+    var wid  = r.dataset.wid  || '';
+    var show = !q || name.includes(q) || wid.includes(q);
+    r.style.display = show ? '' : 'none';
+    if (show) anyVisible = true;
+  });
+  var noMsg = document.getElementById('noResultsMsg');
+  if (noMsg) noMsg.style.display = anyVisible ? 'none' : '';
+}
+
+function goToWorker(wid) {
+  window.location.href = '/doctor/add-record/' + wid;
+}
+
+function noConsentAlert(name) {
+  alert('⚠️ No consent from ' + name + ' yet.\n\nUse the Search Worker page to request consent first. Once the worker approves, you can add records.');
+}
+</script>
+{% endblock %}

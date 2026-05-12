@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — MigrantHealth{% endblock %}
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+.admin-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:1.5rem;position:relative;overflow:hidden;transition:all .3s}
+.admin-stat:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.admin-stat-bar{position:absolute;top:0;left:0;width:4px;height:100%;border-radius:4px 0 0 4px}
+.admin-stat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:.75rem}
+.admin-stat-num{font-family:"Sora",sans-serif;font-size:2.2rem;font-weight:800;line-height:1;margin-bottom:.25rem}
+.admin-stat-label{font-size:.82rem;color:var(--text-muted);font-weight:600}
+.table{color:var(--text)}
+.table thead th{background:var(--bg);color:var(--text-muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;border-bottom:2px solid var(--border);padding:.75rem 1rem}
+.table td{padding:.75rem 1rem;border-color:var(--border);vertical-align:middle}
+.table tbody tr:hover{background:var(--primary-light)}
+.worker-id-badge{background:var(--primary-light);color:var(--primary);padding:3px 10px;border-radius:6px;font-size:.75rem;font-weight:700}
+.blood-badge{background:#fee2e2;color:#7f1d1d;padding:3px 8px;border-radius:6px;font-weight:800;font-size:.75rem}
+[data-theme="dark"] .blood-badge{background:#2d0808;color:#fca5a5}
+</style>
+{% endblock %}
+{% block content %}
+
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.75rem">
+  <div>
+    <div style="font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800">🛡️ Admin Dashboard</div>
+    <div style="color:var(--text-muted);font-size:.87rem">Welcome, <strong>{{ name }}</strong></div>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('audit_logs') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-journal-text me-1"></i>Audit Logs</a>
+    <a href="{{ url_for('export_report') }}" class="btn btn-primary btn-sm"><i class="bi bi-download me-1"></i>Export CSV</a>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="admin-stat"><div class="admin-stat-bar" style="background:var(--primary)"></div><div class="admin-stat-icon" style="background:var(--primary-light);color:var(--primary)"><i class="bi bi-people-fill"></i></div><div class="admin-stat-num">{{ total_workers }}</div><div class="admin-stat-label">Registered Workers</div></div></div>
+  <div class="col-md-4"><div class="admin-stat"><div class="admin-stat-bar" style="background:#ef4444"></div><div class="admin-stat-icon" style="background:#fee2e2;color:#ef4444"><i class="bi bi-file-medical-fill"></i></div><div class="admin-stat-num">{{ total_records }}</div><div class="admin-stat-label">Health Records</div></div></div>
+  <div class="col-md-4"><div class="admin-stat"><div class="admin-stat-bar" style="background:var(--teal)"></div><div class="admin-stat-icon" style="background:var(--teal-light);color:var(--teal)"><i class="bi bi-person-badge-fill"></i></div><div class="admin-stat-num">{{ total_users }}</div><div class="admin-stat-label">Total Users</div></div></div>
+</div>
+
+<!-- ANALYTICS CHARTS -->
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h6 style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:1rem"><i class="bi bi-bar-chart-fill me-2" style="color:var(--primary)"></i>Top Diagnoses</h6>
+      <div style="position:relative;height:220px"><canvas id="diagChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h6 style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:1rem"><i class="bi bi-geo-alt-fill me-2" style="color:var(--teal)"></i>Records by State</h6>
+      <div style="position:relative;height:220px"><canvas id="stateChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h6 style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:1rem"><i class="bi bi-calendar3 me-2" style="color:#f59e0b"></i>Monthly Records</h6>
+      <div style="position:relative;height:200px"><canvas id="monthChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h6 style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:1rem"><i class="bi bi-hammer me-2" style="color:#8b5cf6"></i>Workers by Job Type</h6>
+      <div style="position:relative;height:200px"><canvas id="workChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- MIGRATION INSIGHT -->
+<div class="card p-4 mb-4">
+  <h6 style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:.75rem"><i class="bi bi-arrow-left-right me-2" style="color:var(--primary)"></i>Migration Patterns — Top Origin vs Current States</h6>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:.5rem">Top Home States (Origin)</div>
+      {% for state, count in home_state_count|fromjson %}
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:.35rem;font-size:.84rem">
+        <span style="min-width:120px">{{ state }}</span>
+        <div style="flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden">
+          <div style="height:100%;background:var(--primary);border-radius:4px;width:{{ (count / (home_state_count|fromjson|map(attribute=1)|max)) * 100 }}%"></div>
+        </div>
+        <span style="font-weight:700;color:var(--primary);min-width:20px">{{ count }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="col-md-6">
+      <div style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:.5rem">Top Current States (Destination)</div>
+      {% for state, count in current_state_count|fromjson %}
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:.35rem;font-size:.84rem">
+        <span style="min-width:120px">{{ state }}</span>
+        <div style="flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden">
+          <div style="height:100%;background:var(--teal);border-radius:4px;width:{{ (count / (current_state_count|fromjson|map(attribute=1)|max)) * 100 }}%"></div>
+        </div>
+        <span style="font-weight:700;color:var(--teal);min-width:20px">{{ count }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- WORKER TABLE -->
+<div class="card p-4">
+  <h5 style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:1.25rem"><i class="bi bi-people-fill me-2" style="color:var(--primary)"></i>All Registered Workers</h5>
+  {% if workers %}
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th>Worker ID</th><th>Name</th><th>Age/Gender</th><th>Blood</th><th>Home State</th><th>Current State</th><th>Work Type</th><th>Registered</th></tr></thead>
+      <tbody>
+        {% for w in workers %}
+        <tr>
+          <td><span class="worker-id-badge">{{ w.worker_id }}</span></td>
+          <td><strong>{{ w.name }}</strong></td>
+          <td>{{ w.age }} / {{ w.gender }}</td>
+          <td><span class="blood-badge">{{ w.blood_group }}</span></td>
+          <td>{{ w.home_state }}</td>
+          <td>{{ w.current_state }}</td>
+          <td style="font-size:.82rem">{{ w.work_type }}</td>
+          <td style="font-size:.78rem;color:var(--text-muted)">{{ w.created_at[:10] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5" style="color:var(--text-muted)"><span style="font-size:3rem;display:block;margin-bottom:1rem">📭</span>No workers registered yet.</div>
+  {% endif %}
+</div>
+
+<script>
+const topDiag = {{ top_diagnoses|safe }};
+const topStates = {{ top_states|safe }};
+const monthly = {{ monthly_records|safe }};
+const workTypes = {{ top_work_types|safe }};
+const colors = ["#0f7b4d","#0e7490","#f59e0b","#ef4444","#8b5cf6","#ec4899","#10b981","#f97316"];
+
+function makeChart(id,type,labels,data,color){
+  const ctx=document.getElementById(id);
+  if(!ctx)return;
+  new Chart(ctx,{type,data:{labels,datasets:[{data,backgroundColor:Array.isArray(color)?color:labels.map((_,i)=>colors[i%colors.length]),borderWidth:0,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:type==="doughnut",position:"bottom",labels:{font:{size:10},boxWidth:10,padding:6}}},scales:type!=="doughnut"?{x:{ticks:{font:{size:10}},grid:{display:false}},y:{ticks:{font:{size:10}}}}:{}}});
+}
+if(topDiag.length>0) makeChart("diagChart","bar",topDiag.map(d=>d[0].substring(0,20)),topDiag.map(d=>d[1]));
+if(topStates.length>0) makeChart("stateChart","doughnut",topStates.map(d=>d[0]),topStates.map(d=>d[1]),colors);
+if(monthly.length>0) makeChart("monthChart","line",monthly.map(d=>d[0]),monthly.map(d=>d[1]),"#0f7b4d");
+if(workTypes.length>0) makeChart("workChart","bar",workTypes.map(d=>d[0].substring(0,15)),workTypes.map(d=>d[1]));
+</script>
+{% endblock %}

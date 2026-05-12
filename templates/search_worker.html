@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Patient Search — MigrantHealth{% endblock %}
+{% block head_extra %}
+<style>
+.doctor-shell{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:2rem;background:linear-gradient(135deg,#083344 0%,#0e7490 48%,#16a34a 100%);color:#fff;box-shadow:0 24px 70px rgba(8,51,68,.28);margin-bottom:1.5rem}
+.doctor-shell:after{content:"";position:absolute;right:-80px;top:-100px;width:260px;height:260px;border:38px solid rgba(255,255,255,.12);border-radius:50%}
+.hero-kicker{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:rgba(255,255,255,.78)}
+.hero-title{font-family:'Sora',sans-serif;font-size:clamp(1.7rem,4vw,3rem);font-weight:800;line-height:1.08;margin:.35rem 0}
+.hero-copy{max-width:680px;color:rgba(255,255,255,.82);margin:0;font-size:.98rem}
+.search-panel{background:rgba(255,255,255,.96);border:1px solid rgba(255,255,255,.35);border-radius:18px;padding:.8rem;box-shadow:0 18px 50px rgba(8,51,68,.18);margin-top:1.35rem;position:relative;z-index:1}
+[data-theme="dark"] .search-panel{background:rgba(13,30,40,.94);border-color:rgba(255,255,255,.08)}
+.search-panel .input-group-text{background:transparent;border:0;color:var(--primary);font-size:1.15rem;padding-left:1rem}
+.search-panel .form-control{border:0!important;box-shadow:none!important;font-size:1rem;padding:.95rem .5rem;text-transform:none!important}
+.search-panel .btn{border-radius:12px;padding:.82rem 1.15rem}
+.metric-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-top:1rem;position:relative;z-index:1}
+.metric{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:.85rem}
+.metric strong{display:block;font-family:'Sora',sans-serif;font-size:1.1rem}
+.metric span{font-size:.76rem;color:rgba(255,255,255,.75)}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-bottom:1.5rem}
+.patient-result{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1rem;box-shadow:var(--shadow-sm);transition:all .2s}
+.patient-result:hover{transform:translateY(-3px);border-color:var(--primary);box-shadow:var(--shadow-md);color:var(--text)}
+.avatar{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--primary),#16a34a);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:800;font-size:1.1rem;flex-shrink:0}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:.25rem .65rem;font-size:.72rem;font-weight:800}
+.pill-id{background:var(--primary-light);color:var(--primary);font-family:'Sora',sans-serif}
+.pill-ok{background:#dcfce7;color:#14532d}
+.pill-wait{background:#fef3c7;color:#78350f}
+.pill-lock{background:var(--surface2);color:var(--text-muted)}
+[data-theme="dark"] .pill-ok{background:#052e16;color:#86efac}
+[data-theme="dark"] .pill-wait{background:#2d1b00;color:#fcd34d}
+.profile-card{position:sticky;top:92px}
+.profile-top{display:flex;gap:14px;align-items:center;padding-bottom:1rem;border-bottom:1px solid var(--border);margin-bottom:1rem}
+.profile-name{font-family:'Sora',sans-serif;font-size:1.22rem;font-weight:800;line-height:1.15}
+.info-row{display:flex;align-items:flex-start;gap:12px;padding:.72rem 0;border-bottom:1px solid var(--border);font-size:.88rem}
+.info-row:last-child{border-bottom:0}
+.info-key{color:var(--text-muted);font-weight:700;min-width:112px}
+.blood-badge{background:#fee2e2;color:#7f1d1d;padding:3px 10px;border-radius:999px;font-weight:800}
+.case-toolbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}
+.table{color:var(--text);margin:0}
+.table thead th{background:var(--bg);color:var(--text-muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:800;border-bottom:2px solid var(--border);padding:.8rem 1rem}
+.table td{padding:.85rem 1rem;border-color:var(--border);vertical-align:middle;font-size:.88rem}
+.table tbody tr:hover{background:var(--primary-light)}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text-muted)}
+.empty-state i{font-size:3rem;color:var(--primary);display:block;margin-bottom:.75rem}
+@media(max-width:767px){.doctor-shell{padding:1.35rem}.metric-strip{grid-template-columns:1fr}.case-toolbar{align-items:flex-start;flex-direction:column}.profile-card{position:static}.search-panel .input-group{display:block}.search-panel .input-group-text{display:none}.search-panel .btn{width:100%;margin-top:.65rem}}
+</style>
+{% endblock %}
+{% block content %}
+
+<section class="doctor-shell">
+  <div class="hero-kicker">Doctor workspace</div>
+  <h1 class="hero-title">Find a patient and open their case.</h1>
+  <p class="hero-copy">Search using the registered patient name or MigrantHealth ID. After consent is approved, you can review history and attend the case with a new health record.</p>
+
+  <form method="POST" class="search-panel">
+    <div class="input-group">
+      <span class="input-group-text"><i class="bi bi-search-heart-fill"></i></span>
+      <input type="text" class="form-control" name="patient_query" value="{{ query or '' }}" placeholder="Type registered name or patient ID, e.g. Asha or MWK-2025-ABCD12" autocomplete="off" required>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-arrow-right-circle me-2"></i>Search Patient</button>
+    </div>
+  </form>
+
+  <div class="metric-strip">
+    <div class="metric"><strong>Name + ID</strong><span>Search registered patients both ways</span></div>
+    <div class="metric"><strong>Consent first</strong><span>Privacy workflow stays protected</span></div>
+    <div class="metric"><strong>Case ready</strong><span>Add treatment records after approval</span></div>
+  </div>
+</section>
+
+{% if search_results %}
+<div class="case-toolbar">
+  <div>
+    <h5 style="font-family:'Sora',sans-serif;font-weight:800;margin:0">Matching Patients</h5>
+    <div style="color:var(--text-muted);font-size:.88rem">{{ search_results|length }} matches for "{{ query }}"</div>
+  </div>
+</div>
+<div class="result-grid">
+  {% for item in search_results %}
+  <a class="patient-result" href="{{ url_for('search_worker', q=item.worker_id) }}">
+    <div class="avatar">{{ (item.name or '?')[0]|upper }}</div>
+    <div style="min-width:0">
+      <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ item.name }}</div>
+      <div class="mt-1"><span class="pill pill-id">{{ item.worker_id }}</span></div>
+      <div style="color:var(--text-muted);font-size:.8rem;margin-top:.45rem">{{ item.current_city or 'City not added' }}, {{ item.current_state or 'State not added' }}</div>
+    </div>
+    <i class="bi bi-chevron-right ms-auto" style="color:var(--primary)"></i>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if profile %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card p-4 profile-card">
+      <div class="profile-top">
+        <div class="avatar" style="width:58px;height:58px;border-radius:18px;font-size:1.35rem">{{ (profile.name or '?')[0]|upper }}</div>
+        <div>
+          <div class="profile-name">{{ profile.name }}</div>
+          <span class="pill pill-id mt-2">{{ profile.worker_id }}</span>
+        </div>
+      </div>
+
+      <div class="info-row"><span class="info-key">Age/Gender</span><span>{{ profile.age }} / {{ profile.gender }}</span></div>
+      <div class="info-row"><span class="info-key">Blood Group</span><span class="blood-badge">{{ profile.blood_group or "?" }}</span></div>
+      <div class="info-row"><span class="info-key">Home State</span><span>{{ profile.home_state }}</span></div>
+      <div class="info-row"><span class="info-key">Current</span><span>{{ profile.current_city }}, {{ profile.current_state }}</span></div>
+      <div class="info-row"><span class="info-key">Work Type</span><span>{{ profile.work_type }}</span></div>
+      <div class="info-row"><span class="info-key">Allergies</span><span>{{ profile.allergies or "None" }}</span></div>
+      <div class="info-row"><span class="info-key">Emergency</span><span>{{ profile.emergency_contact_name }}<br>{{ profile.emergency_contact_phone }}</span></div>
+
+      <div class="mt-3">
+        {% if consent_status == "approved" %}
+        <div class="pill pill-ok mb-3 w-100 justify-content-center"><i class="bi bi-shield-check-fill"></i> Access approved</div>
+        <a href="{{ url_for('add_health_record', worker_id=profile.worker_id) }}" class="btn btn-primary w-100"><i class="bi bi-plus-circle me-2"></i>Attend Case</a>
+        {% elif consent_status == "pending" %}
+        <div class="pill pill-wait w-100 justify-content-center"><i class="bi bi-hourglass-split"></i> Waiting for patient approval</div>
+        {% else %}
+        <div class="pill pill-lock mb-3 w-100 justify-content-center"><i class="bi bi-shield-lock"></i> Consent required</div>
+        <form method="POST" action="{{ url_for('request_consent', worker_id=profile.worker_id) }}">
+          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-send me-2"></i>Request Access</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card p-4">
+      <div class="case-toolbar">
+        <div>
+          <h5 style="font-family:'Sora',sans-serif;font-weight:800;margin:0"><i class="bi bi-file-medical me-2" style="color:var(--primary)"></i>Case Records</h5>
+          <div style="color:var(--text-muted);font-size:.86rem">Clinical history linked to this patient</div>
+        </div>
+        {% if consent_status == "approved" %}
+        <a href="{{ url_for('add_health_record', worker_id=profile.worker_id) }}" class="btn btn-primary"><i class="bi bi-plus-circle me-2"></i>New Record</a>
+        {% endif %}
+      </div>
+
+      {% if consent_status == "approved" %}
+        {% if records %}
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead><tr><th>Date</th><th>Diagnosis</th><th>Symptoms</th><th>Medicines</th><th>Hospital</th><th>Follow-up</th></tr></thead>
+            <tbody>
+              {% for r in records %}
+              <tr>
+                <td>{{ r.date }}</td>
+                <td><strong>{{ r.diagnosis }}</strong></td>
+                <td>{{ r.symptoms }}</td>
+                <td>{{ r.medicines or "—" }}</td>
+                <td>{{ r.hospital_name }}, {{ r.state }}</td>
+                <td>{% if r.follow_up_date %}<span style="color:var(--accent-dark);font-weight:800">{{ r.follow_up_date }}</span>{% else %}—{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="bi bi-journal-medical"></i><strong>No health records yet.</strong><br>Start this case by adding the first visit record.</div>
+        {% endif %}
+      {% else %}
+      <div class="empty-state"><i class="bi bi-lock-fill"></i><strong>Records are private until consent is approved.</strong><br>Send an access request to continue with this case.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

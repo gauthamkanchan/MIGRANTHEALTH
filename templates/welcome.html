@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Welcome — MigrantHealth India</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root{--primary:#0f7b4d;--primary-dark:#095c39;--accent:#f59e0b;--bg:#f4f7f5;--text:#0d1f17;--text-muted:#5a7366;--surface:#ffffff;--border:#d4e4da}
+        [data-theme="dark"]{--bg:#0a0f0d;--text:#e8f5ee;--text-muted:#7fb898;--surface:#111a15;--border:#243d2e}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
+        .bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+        .orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.18;animation:floatOrb 12s ease-in-out infinite}
+        [data-theme="dark"] .orb{opacity:.12}
+        .orb1{width:500px;height:500px;background:#0f7b4d;top:-150px;left:-100px;animation-delay:0s}
+        .orb2{width:400px;height:400px;background:#0e7490;top:40%;right:-100px;animation-delay:4s}
+        .orb3{width:300px;height:300px;background:#f59e0b;bottom:-80px;left:30%;animation-delay:8s}
+        @keyframes floatOrb{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-40px) scale(1.08)}}
+        .welcome-header{position:relative;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:1.2rem 2rem;flex-wrap:wrap;gap:10px}
+        .logo{display:flex;align-items:center;gap:10px;font-family:'Sora',sans-serif;font-weight:700;font-size:1.1rem;color:var(--primary);text-decoration:none}
+        .logo-icon{width:38px;height:38px;background:var(--primary);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem}
+        .header-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .theme-btn{background:var(--surface);border:1px solid var(--border);color:var(--text-muted);border-radius:50px;padding:7px 16px;font-size:.82rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif}
+        .theme-btn:hover{border-color:var(--primary);color:var(--primary)}
+        .lang-switcher{display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:4px 10px}
+        .lang-btn{background:none;border:none;color:var(--text-muted);font-size:.75rem;font-weight:700;cursor:pointer;padding:3px 8px;border-radius:20px;transition:all .18s;font-family:'Plus Jakarta Sans',sans-serif}
+        .lang-btn:hover{color:var(--primary);background:rgba(15,123,77,.1)}
+        .lang-btn.active-lang{background:var(--primary);color:#fff}
+        .lang-divider{color:var(--border);font-size:.65rem}
+        .hero{position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3rem 1.5rem 2rem;min-height:calc(100vh - 100px)}
+        .hero-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(15,123,77,.1);border:1px solid rgba(15,123,77,.25);color:var(--primary);border-radius:50px;padding:6px 16px;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:1.5rem;animation:slideDown .6s ease}
+        [data-theme="dark"] .hero-pill{background:rgba(15,123,77,.15);border-color:rgba(15,123,77,.3)}
+        .hero-pill .dot{width:6px;height:6px;background:var(--primary);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+        .hero-title{font-family:'Sora',sans-serif;font-size:clamp(2.2rem,6vw,4rem);font-weight:800;line-height:1.12;color:var(--text);margin-bottom:1.25rem;animation:slideUp .7s ease .1s both}
+        .hero-title .highlight{color:var(--primary);position:relative}
+        .hero-title .highlight::after{content:'';position:absolute;bottom:4px;left:0;right:0;height:4px;background:var(--accent);border-radius:2px;opacity:.6}
+        .hero-sub{font-size:1.1rem;color:var(--text-muted);max-width:540px;line-height:1.7;margin-bottom:2.5rem;animation:slideUp .7s ease .2s both}
+        .hero-cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;animation:slideUp .7s ease .3s both}
+        .btn-hero-primary{background:var(--primary);color:white;border:none;border-radius:14px;padding:14px 32px;font-size:1rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .25s;box-shadow:0 8px 24px rgba(15,123,77,.3)}
+        .btn-hero-primary:hover{background:var(--primary-dark);transform:translateY(-2px);color:white}
+        .btn-hero-secondary{background:var(--surface);color:var(--text);border:1.5px solid var(--border);border-radius:14px;padding:14px 28px;font-size:1rem;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .25s}
+        .btn-hero-secondary:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-2px)}
+        .stats-row{display:flex;gap:2.5rem;justify-content:center;flex-wrap:wrap;margin-top:3rem;animation:slideUp .7s ease .5s both}
+        .stat-item{text-align:center}
+        .stat-num{font-family:'Sora',sans-serif;font-size:1.8rem;font-weight:800;color:var(--primary);display:block}
+        .stat-label{font-size:.75rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+        .stat-divider{width:1px;background:var(--border);align-self:stretch}
+        .features-section{position:relative;z-index:10;padding:2rem 1.5rem 4rem}
+        .features-grid{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+        .feature-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:1.5rem;transition:all .3s;animation:slideUp .6s ease both}
+        .feature-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(15,123,77,.12);border-color:rgba(15,123,77,.3)}
+        .feature-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:1rem}
+        .feature-icon.green{background:#dcfce7}
+        .feature-icon.blue{background:#dbeafe}
+        .feature-icon.amber{background:#fef3c7}
+        .feature-icon.purple{background:#ede9fe}
+        [data-theme="dark"] .feature-icon.green{background:#052e16}
+        [data-theme="dark"] .feature-icon.blue{background:#0c1a2e}
+        [data-theme="dark"] .feature-icon.amber{background:#2d1b00}
+        [data-theme="dark"] .feature-icon.purple{background:#1a0a2e}
+        .feature-title{font-family:'Sora',sans-serif;font-weight:700;font-size:.95rem;color:var(--text);margin-bottom:.5rem}
+        .feature-desc{font-size:.84rem;color:var(--text-muted);line-height:1.6}
+        @keyframes slideDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    </style>
+</head>
+<body>
+<div class="bg-orbs">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+</div>
+
+<header class="welcome-header">
+    <a href="#" class="logo">
+        <div class="logo-icon">💊</div>
+        <span data-i18n="brand">MigrantHealth India</span>
+    </a>
+    <div class="header-controls">
+        <div class="lang-switcher">
+            <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+            <span class="lang-divider">|</span>
+            <button class="lang-btn" data-lang="hi" onclick="setLang('hi')">हि</button>
+            <span class="lang-divider">|</span>
+            <button class="lang-btn" data-lang="kn" onclick="setLang('kn')">ಕ</button>
+        </div>
+        <button class="theme-btn" onclick="toggleTheme()">
+            <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+            <span id="themeLabel" data-i18n="nav_dark">Dark</span>
+        </button>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="hero-pill">
+        <span class="dot"></span>
+        <span data-i18n="welcome_pill">Digital Health for Every Worker</span>
+    </div>
+
+    <h1 class="hero-title">
+        <span data-i18n="welcome_title_1">Health Records that</span><br>
+        <span data-i18n="welcome_title_2">Travel with</span> <span class="highlight" data-i18n="welcome_title_highlight">Every Worker</span>
+    </h1>
+
+    <p class="hero-sub" data-i18n="welcome_sub">
+        A unified digital health system for India's 450+ million migrant workers.
+        One QR code. Complete medical history. Across all 36 states and union territories.
+    </p>
+
+    <div class="hero-cta">
+        <a href="{{ url_for('register') }}" class="btn-hero-primary">
+            <i class="bi bi-person-plus-fill"></i>
+            <span data-i18n="welcome_get_started">Get Started Free</span>
+        </a>
+        <a href="{{ url_for('login') }}" class="btn-hero-secondary">
+            <i class="bi bi-box-arrow-in-right"></i>
+            <span data-i18n="welcome_sign_in">Sign In</span>
+        </a>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-item">
+            <span class="stat-num">450M+</span>
+            <span class="stat-label" data-i18n="welcome_stat_workers">Migrant Workers</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <span class="stat-num">36</span>
+            <span class="stat-label" data-i18n="welcome_stat_states">States & UTs</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <span class="stat-num">OTP</span>
+            <span class="stat-label" data-i18n="welcome_stat_otp">Phone Login</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <span class="stat-num">Free</span>
+            <span class="stat-label" data-i18n="welcome_stat_free">For Workers</span>
+        </div>
+    </div>
+</section>
+
+<section class="features-section">
+    <div class="features-grid">
+        <div class="feature-card" style="animation-delay:.1s">
+            <div class="feature-icon green">👷</div>
+            <div class="feature-title" data-i18n="welcome_feat_worker_title">For Migrant Workers</div>
+            <div class="feature-desc" data-i18n="welcome_feat_worker_desc">Register with just your phone number. Get a unique Worker ID and QR code. Your health history travels with you.</div>
+        </div>
+        <div class="feature-card" style="animation-delay:.2s">
+            <div class="feature-icon blue">🏥</div>
+            <div class="feature-title" data-i18n="welcome_feat_doctor_title">For Doctors</div>
+            <div class="feature-desc" data-i18n="welcome_feat_doctor_desc">Scan QR or enter Worker ID to view complete health history. Add records instantly — no paperwork at all.</div>
+        </div>
+        <div class="feature-card" style="animation-delay:.3s">
+            <div class="feature-icon amber">📱</div>
+            <div class="feature-title" data-i18n="welcome_feat_otp_title">Phone OTP Login</div>
+            <div class="feature-desc" data-i18n="welcome_feat_otp_desc">No email needed. Login with your mobile number and a one-time OTP — simple for every worker.</div>
+        </div>
+        <div class="feature-card" style="animation-delay:.4s">
+            <div class="feature-icon purple">🛡️</div>
+            <div class="feature-title" data-i18n="welcome_feat_admin_title">For Administrators</div>
+            <div class="feature-desc" data-i18n="welcome_feat_admin_desc">Monitor health trends across districts and states. Manage workers, doctors and generate comprehensive reports.</div>
+        </div>
+    </div>
+</section>
+
+<script src="{{ url_for('static', filename='js/translations.js') }}"></script>
+<script>
+    (function(){
+        const saved=localStorage.getItem('mh-theme')||'light';
+        document.documentElement.setAttribute('data-theme',saved);
+        updateUI(saved);
+    })();
+    function toggleTheme(){
+        const current=document.documentElement.getAttribute('data-theme');
+        const next=current==='dark'?'light':'dark';
+        document.documentElement.setAttribute('data-theme',next);
+        localStorage.setItem('mh-theme',next);
+        updateUI(next);
+    }
+    function updateUI(theme){
+        const icon=document.getElementById('themeIcon');
+        const label=document.getElementById('themeLabel');
+        if(!icon)return;
+        if(theme==='dark'){icon.className='bi bi-sun-fill';label.textContent=t('nav_light');}
+        else{icon.className='bi bi-moon-stars-fill';label.textContent=t('nav_dark');}
+    }
+</script>
+</body>
+</html>

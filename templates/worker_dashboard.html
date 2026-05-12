@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Worker Dashboard — MigrantHealth{% endblock %}
+{% block head_extra %}
+<style>
+.worker-id-box{background:linear-gradient(135deg,var(--primary),#0e7490);border-radius:var(--radius-md);padding:1.25rem 1.5rem;color:white;margin-bottom:1rem}
+.worker-id-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;opacity:.8}
+.worker-id-value{font-family:"Sora",sans-serif;font-size:1.4rem;font-weight:800;letter-spacing:.05em}
+.info-row{display:flex;align-items:flex-start;gap:10px;padding:.6rem 0;border-bottom:1px solid var(--border);font-size:.87rem}
+.info-row:last-child{border-bottom:none}
+.info-key{color:var(--text-muted);font-weight:600;min-width:120px}
+.record-card{background:var(--surface2,var(--bg));border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem 1.25rem;margin-bottom:.85rem;transition:all .2s}
+.record-card:hover{border-color:var(--primary);background:var(--primary-light)}
+.blood-badge{background:#fee2e2;color:#7f1d1d;padding:4px 12px;border-radius:20px;font-weight:800;font-size:.9rem}
+[data-theme="dark"] .blood-badge{background:#2d0808;color:#fca5a5}
+.feature-card{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.85rem 1rem;text-decoration:none;color:var(--text);transition:all .2s;margin-bottom:.5rem}
+.feature-card:hover{border-color:var(--primary);background:var(--primary-light);color:var(--primary);transform:translateX(3px)}
+.feature-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.sos-btn{background:linear-gradient(135deg,#ef4444,#dc2626);color:white;border:none;border-radius:var(--radius-sm);padding:1rem;font-size:1rem;font-weight:800;cursor:pointer;width:100%;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:10px}
+.sos-btn:hover{transform:scale(1.02);box-shadow:0 4px 20px rgba(239,68,68,.4)}
+.consent-alert{background:#fef3c7;border:1px solid #f59e0b;border-radius:var(--radius-sm);padding:.85rem 1rem;margin-bottom:.5rem;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+[data-theme="dark"] .consent-alert{background:#2d1b00;border-color:#d97706}
+</style>
+{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+  <div>
+    <div style="font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800">👷 My Health Dashboard</div>
+    <div style="color:var(--text-muted);font-size:.87rem">Welcome back, <strong>{{ name }}</strong></div>
+  </div>
+  {% if profile %}<a href="{{ url_for('view_qr') }}" class="btn btn-primary"><i class="bi bi-qr-code me-2"></i>My QR Code</a>{% endif %}
+</div>
+
+{% if pending_consent %}
+<div class="mb-3">
+  {% for c in pending_consent %}
+  <div class="consent-alert">
+    <div><i class="bi bi-shield-exclamation text-warning me-2"></i><strong>Dr. {{ c.doctor_name }}</strong> is requesting access to your health records.</div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('handle_consent', consent_id=c.id, action='approve') }}" class="btn btn-sm btn-success">Approve</a>
+      <a href="{{ url_for('handle_consent', consent_id=c.id, action='reject') }}" class="btn btn-sm btn-outline-danger">Reject</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if not profile %}
+<div class="card p-5 text-center">
+  <span style="font-size:4rem;display:block;margin-bottom:1rem">📋</span>
+  <h4 style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:.75rem">Set Up Your Health Profile</h4>
+  <p class="text-muted" style="max-width:480px;margin:0 auto 1.5rem">Create your profile once and get a unique Worker ID + QR Code.</p>
+  <a href="{{ url_for('create_worker_profile') }}" class="btn btn-primary btn-lg"><i class="bi bi-person-plus me-2"></i>Create My Profile</a>
+</div>
+{% else %}
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card p-4 mb-3">
+      <div class="worker-id-box">
+        <div class="worker-id-label">Your Worker ID</div>
+        <div class="worker-id-value">{{ profile.worker_id }}</div>
+        <div style="font-size:.75rem;opacity:.75;margin-top:4px">Show this to any doctor in India</div>
+      </div>
+      <div class="info-row"><span class="info-key">Name</span><span>{{ profile.name }}</span></div>
+      <div class="info-row"><span class="info-key">Age / Gender</span><span>{{ profile.age }} yrs · {{ profile.gender }}</span></div>
+      <div class="info-row"><span class="info-key">Blood Group</span><span><span class="blood-badge">{{ profile.blood_group }}</span></span></div>
+      <div class="info-row"><span class="info-key">Home State</span><span>{{ profile.home_state }}</span></div>
+      <div class="info-row"><span class="info-key">Currently In</span><span>{{ profile.current_city }}, {{ profile.current_state }}</span></div>
+      <div class="info-row"><span class="info-key">Work Type</span><span>{{ profile.work_type }}</span></div>
+      <div class="info-row"><span class="info-key">Allergies</span><span>{{ profile.allergies or "None" }}</span></div>
+      <div class="info-row"><span class="info-key">Chronic</span><span>{{ profile.chronic_diseases or "None" }}</span></div>
+    </div>
+
+    <div class="card p-3 mb-3">
+      <div style="font-size:.76rem;color:var(--text-muted);margin-bottom:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em">⚠ Emergency</div>
+      <button class="sos-btn" onclick="triggerSOS()"><i class="bi bi-telephone-fill"></i>SOS Emergency Alert</button>
+      <div style="font-size:.72rem;color:var(--text-muted);margin-top:.5rem;text-align:center">SMS to {{ profile.emergency_contact_name }} + opens nearest hospital</div>
+    </div>
+
+    <div class="card p-3">
+      <div style="font-size:.76rem;color:var(--text-muted);margin-bottom:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em">AI Features</div>
+      <a href="{{ url_for('symptom_checker') }}" class="feature-card">
+        <div class="feature-icon" style="background:#dbeafe;color:#1e40af"><i class="bi bi-bandaid"></i></div>
+        <div><div style="font-weight:700;font-size:.88rem">AI Symptom Checker</div><div style="font-size:.76rem;color:var(--text-muted)">Describe symptoms, get guidance</div></div>
+      </a>
+      <a href="{{ url_for('risk_assessment') }}" class="feature-card">
+        <div class="feature-icon" style="background:#fce7f3;color:#831843"><i class="bi bi-graph-up-arrow"></i></div>
+        <div><div style="font-weight:700;font-size:.88rem">Disease Risk Report</div><div style="font-size:.76rem;color:var(--text-muted)">Based on job &amp; location</div></div>
+      </a>
+      <a href="{{ url_for('scheme_checker') }}" class="feature-card">
+        <div class="feature-icon" style="background:#d1fae5;color:#065f46"><i class="bi bi-award"></i></div>
+        <div><div style="font-weight:700;font-size:.88rem">Govt Scheme Benefits</div><div style="font-size:.76rem;color:var(--text-muted)">Check eligibility</div></div>
+      </a>
+      <a href="{{ url_for('vaccination_tracker') }}" class="feature-card">
+        <div class="feature-icon" style="background:#fef3c7;color:#78350f"><i class="bi bi-shield-plus"></i></div>
+        <div><div style="font-weight:700;font-size:.88rem">Vaccination Tracker</div><div style="font-size:.76rem;color:var(--text-muted)">{{ vaccinations|length }} records</div></div>
+      </a>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card p-4">
+      <h5 style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:1.25rem">
+        <i class="bi bi-file-medical" style="color:var(--primary)"></i> Health Records
+        <span style="font-size:.8rem;background:var(--primary-light);color:var(--primary);padding:3px 10px;border-radius:20px;margin-left:6px">{{ records|length }}</span>
+      </h5>
+      {% if records %}
+        {% for record in records %}
+        <div class="record-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:.5rem">
+            <strong style="font-family:'Sora',sans-serif">{{ record.diagnosis }}</strong>
+            <span style="font-size:.75rem;color:var(--text-muted);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:2px 8px;white-space:nowrap">{{ record.date }}</span>
+          </div>
+          <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:.5rem"><i class="bi bi-hospital"></i> {{ record.hospital_name }}, {{ record.city }}, {{ record.state }}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.25rem;font-size:.82rem">
+            <div><span style="color:var(--text-muted)">Symptoms:</span> {{ record.symptoms }}</div>
+            <div><span style="color:var(--text-muted)">Treatment:</span> {{ record.treatment }}</div>
+            <div><span style="color:var(--text-muted)">Medicines:</span> {{ record.medicines }}</div>
+            {% if record.follow_up_date %}<div><span style="color:var(--accent-dark)">Follow-up:</span> {{ record.follow_up_date }}</div>{% endif %}
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:.5rem">
+            <span style="font-size:.75rem;color:var(--text-light)">By Dr. {{ record.added_by_doctor_name }}</span>
+            <button onclick="readRecord('{{ record.diagnosis }}','{{ record.medicines }}','{{ record.follow_up_date }}')" class="btn btn-sm" style="font-size:.72rem;padding:2px 8px;border:1px solid var(--border)"><i class="bi bi-volume-up"></i> Read Aloud</button>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div style="text-align:center;padding:3rem 1rem;color:var(--text-muted)">
+          <span style="font-size:3rem;display:block;margin-bottom:1rem">📭</span>
+          <h6 style="font-weight:700">No records yet</h6>
+          <p style="font-size:.87rem">Visit a doctor and give them your Worker ID: <strong>{{ profile.worker_id }}</strong></p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<script>
+function triggerSOS() {
+  if (!confirm("Send SOS alert to your emergency contact?")) return;
+  const btn = document.querySelector(".sos-btn");
+  btn.disabled=true; btn.innerHTML='<i class="bi bi-hourglass-split"></i> Sending...';
+  fetch("/api/sos",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})
+    .then(r=>r.json()).then(data=>{
+      if(data.success){
+        btn.innerHTML='<i class="bi bi-check-circle-fill"></i> Alert Sent!';
+        btn.style.background="#059669";
+        alert("SOS sent to "+data.emergency_contact+"! Opening nearest hospitals...");
+        if(data.maps_url) window.open(data.maps_url,"_blank");
+      } else { btn.disabled=false; btn.innerHTML='<i class="bi bi-telephone-fill"></i> SOS Emergency Alert'; }
+    }).catch(()=>{ btn.disabled=false; btn.innerHTML='<i class="bi bi-telephone-fill"></i> SOS Emergency Alert'; });
+}
+function readRecord(diagnosis, medicines, followup){
+  const text="Diagnosis: "+diagnosis+". Medicines: "+medicines+(followup?". Follow up on: "+followup:"");
+  const u=new SpeechSynthesisUtterance(text); u.lang="en-IN"; speechSynthesis.speak(u);
+}
+</script>
+{% endblock %}

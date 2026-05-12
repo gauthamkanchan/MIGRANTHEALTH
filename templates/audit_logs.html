@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Audit Logs — MigrantHealth Admin{% endblock %}
+{% block head_extra %}
+<style>
+.table{color:var(--text)}
+.table thead th{background:var(--bg);color:var(--text-muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;border-bottom:2px solid var(--border);padding:.75rem 1rem}
+.table td{padding:.6rem 1rem;border-color:var(--border);vertical-align:middle;font-size:.83rem}
+.table tbody tr:hover{background:var(--primary-light)}
+.action-badge{font-size:.68rem;padding:2px 8px;border-radius:6px;font-weight:700}
+</style>
+{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+  <div>
+    <div style="font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800">🔍 Audit Trail</div>
+    <div style="color:var(--text-muted);font-size:.87rem">Every action in the system is logged for accountability.</div>
+  </div>
+  <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>Timestamp</th><th>Action</th><th>Actor</th><th>Worker ID</th><th>Details</th><th>IP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td style="white-space:nowrap">{{ log.timestamp[:19] }}</td>
+          <td>
+            <span class="action-badge" style="
+              {% if 'RECORD' in log.action %}background:#dbeafe;color:#1e40af
+              {% elif 'SOS' in log.action %}background:#fee2e2;color:#7f1d1d
+              {% elif 'CONSENT' in log.action %}background:#fef3c7;color:#78350f
+              {% elif 'LOGIN' in log.action %}background:#d1fae5;color:#065f46
+              {% else %}background:var(--surface2);color:var(--text-muted){% endif %}
+            ">{{ log.action }}</span>
+          </td>
+          <td>{{ log.actor_name }}</td>
+          <td>{% if log.worker_id %}<span style="font-size:.75rem;background:var(--primary-light);color:var(--primary);padding:2px 8px;border-radius:6px;font-weight:700">{{ log.worker_id }}</span>{% endif %}</td>
+          <td style="color:var(--text-muted)">{{ log.details }}</td>
+          <td style="font-family:monospace;font-size:.75rem;color:var(--text-muted)">{{ log.ip }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if not logs %}
+  <div style="text-align:center;padding:2rem;color:var(--text-muted)">No audit logs yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

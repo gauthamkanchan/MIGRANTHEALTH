@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}AI Symptom Checker — MigrantHealth{% endblock %}
+{% block head_extra %}
+<style>
+.severity-high{background:#fee2e2;color:#7f1d1d;border:1px solid #fca5a5}
+.severity-moderate{background:#fef3c7;color:#78350f;border:1px solid #fcd34d}
+.severity-low{background:#dcfce7;color:#14532d;border:1px solid #86efac}
+.severity-unknown{background:var(--surface2);color:var(--text-muted);border:1px solid var(--border)}
+[data-theme="dark"] .severity-high{background:#2d0808;color:#fca5a5;border-color:#7f1d1d}
+[data-theme="dark"] .severity-moderate{background:#2d1b00;color:#fcd34d;border-color:#78350f}
+[data-theme="dark"] .severity-low{background:#052e16;color:#86efac;border-color:#14532d}
+.condition-pill{display:inline-block;background:var(--primary-light);color:var(--primary);padding:4px 12px;border-radius:20px;font-size:.82rem;font-weight:600;margin:3px}
+.voice-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem .85rem;cursor:pointer;font-size:.85rem;transition:all .2s;color:var(--text)}
+.voice-btn:hover{border-color:var(--primary);color:var(--primary)}
+.voice-btn.recording{background:#fee2e2;border-color:#ef4444;color:#7f1d1d;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+</style>
+{% endblock %}
+{% block content %}
+<div style="max-width:680px;margin:0 auto">
+  <div style="margin-bottom:1.75rem">
+    <div style="font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:.25rem">🤖 AI Symptom Checker</div>
+    <div style="color:var(--text-muted);font-size:.87rem">Describe your symptoms in English, Hindi, or Kannada. Get instant health guidance.</div>
+    <div style="font-size:.78rem;color:var(--text-muted);background:var(--surface2);border-radius:var(--radius-sm);padding:.5rem .75rem;margin-top:.5rem;border:1px solid var(--border)"><i class="bi bi-info-circle me-1"></i>This tool gives guidance only. Always consult a doctor for medical decisions.</div>
+  </div>
+
+  <div class="card p-4 mb-4">
+    <form method="POST">
+      <div class="mb-3">
+        <label class="form-label">Describe your symptoms</label>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <button type="button" class="voice-btn" id="voiceBtn" onclick="startVoice()"><i class="bi bi-mic-fill me-1"></i>Voice Input</button>
+          <span style="font-size:.78rem;color:var(--text-muted);align-self:center">Or type below</span>
+        </div>
+        <textarea class="form-control" name="symptoms" id="symptomsInput" rows="4" placeholder="e.g. I have fever, headache and body pain since 2 days..." required style="resize:none">{% if request.form.symptoms %}{{ request.form.symptoms }}{% endif %}</textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Language preference for response</label>
+        <select class="form-select" name="lang">
+          <option value="en">English</option>
+          <option value="hi">हिंदी (Hindi)</option>
+          <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary w-100"><i class="bi bi-cpu me-2"></i>Analyse Symptoms</button>
+    </form>
+  </div>
+
+  {% if result %}
+  <div class="card p-4">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.25rem">
+      <div style="font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:700">Analysis Result</div>
+      <span style="font-size:.72rem;padding:3px 10px;border-radius:20px;font-weight:700;
+        {% if result.severity == 'high' %}background:#fee2e2;color:#7f1d1d{% elif result.severity == 'moderate' %}background:#fef3c7;color:#78350f{% else %}background:#dcfce7;color:#14532d{% endif %}">
+        {{ result.severity|upper }} PRIORITY
+      </span>
+      <span style="font-size:.72rem;color:var(--text-muted);margin-left:auto">via {{ result.source }}</span>
+    </div>
+
+    {% if result.matched_symptoms %}
+    <div style="margin-bottom:1rem">
+      <div style="font-size:.78rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.4rem">Symptoms Detected</div>
+      {% for s in result.matched_symptoms %}<span class="condition-pill">{{ s }}</span>{% endfor %}
+    </div>
+    {% endif %}
+
+    <div style="margin-bottom:1rem">
+      <div style="font-size:.78rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.4rem">Possible Conditions</div>
+      {% for c in result.conditions %}<span class="condition-pill">{{ c }}</span>{% endfor %}
+    </div>
+
+    <div class="severity-{{ result.severity }} p-3" style="border-radius:var(--radius-sm);margin-bottom:1rem">
+      <div style="font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.3rem">Medical Advice</div>
+      <div style="font-size:.88rem">{{ result.advice }}</div>
+    </div>
+
+    {% if result.when_to_seek_care %}
+    <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:.75rem 1rem;font-size:.84rem;border:1px solid var(--border)">
+      <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+      <strong>Seek immediate care if:</strong> {{ result.when_to_seek_care }}
+    </div>
+    {% endif %}
+
+    <button onclick="speakResult()" class="btn btn-outline-primary mt-3 w-100"><i class="bi bi-volume-up me-2"></i>Read Aloud</button>
+  </div>
+  {% endif %}
+
+  <div class="mt-3 text-center">
+    <a href="{{ url_for('worker_dashboard') }}" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-2"></i>Back to Dashboard</a>
+  </div>
+</div>
+
+<script>
+let recognition;
+function startVoice(){
+  const btn=document.getElementById("voiceBtn");
+  if(!("webkitSpeechRecognition" in window||"SpeechRecognition" in window)){alert("Voice not supported in this browser.");return;}
+  if(recognition&&recognition.running){recognition.stop();return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recognition=new SR(); recognition.lang="en-IN"; recognition.continuous=false; recognition.interimResults=true;
+  btn.classList.add("recording"); btn.innerHTML='<i class="bi bi-stop-circle-fill me-1"></i>Listening...';
+  recognition.onresult=e=>{let t="";for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;document.getElementById("symptomsInput").value=t;};
+  recognition.onend=()=>{btn.classList.remove("recording");btn.innerHTML='<i class="bi bi-mic-fill me-1"></i>Voice Input';};
+  recognition.start();
+}
+function speakResult(){
+  {% if result %}
+  const text="Possible conditions: {{ result.conditions|join(', ') }}. Advice: {{ result.advice }}";
+  const u=new SpeechSynthesisUtterance(text);u.lang="en-IN";speechSynthesis.speak(u);
+  {% endif %}
+}
+</script>
+{% endblock %}

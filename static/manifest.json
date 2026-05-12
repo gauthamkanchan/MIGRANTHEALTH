@@ -1,0 +1,21 @@
+{
+  "name": "MigrantHealth India",
+  "short_name": "MigrantHealth",
+  "description": "Digital Health Record System for Migrant Workers",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#0f7b4d",
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

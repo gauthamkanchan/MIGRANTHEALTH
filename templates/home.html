@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+{% block title %}MigrantHealth India — Digital Health Records for Every Worker{% endblock %}
+
+{% block head_extra %}
+<style>
+/* ── HERO ─────────────────────────────────────────────────── */
+.mh-hero {
+  position: relative;
+  background: linear-gradient(135deg, #0a2e1a 0%, #0c3547 100%);
+  border-radius: 20px;
+  overflow: hidden;
+  padding: 3.5rem 3rem;
+  margin-bottom: 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  min-height: 300px;
+}
+.mh-hero::before {
+  content: '';
+  position: absolute; top: -80px; right: -80px;
+  width: 320px; height: 320px;
+  background: rgba(255,255,255,0.03); border-radius: 50%;
+  pointer-events: none;
+}
+.mh-hero-left { flex: 1; position: relative; z-index: 2; }
+.mh-hero-right {
+  flex-shrink: 0; width: 280px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  position: relative; z-index: 2;
+}
+.mh-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(74,222,128,0.15);
+  border: 1px solid rgba(74,222,128,0.35);
+  border-radius: 50px; padding: 5px 14px;
+  font-size: 0.7rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: #86efac; margin-bottom: 1.1rem; width: fit-content;
+}
+.mh-hero-title {
+  font-family: 'Sora', sans-serif;
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  font-weight: 900; color: #ffffff !important;
+  line-height: 1.18; margin-bottom: 0.9rem; letter-spacing: -0.02em;
+}
+.mh-hero-title span { color: #4ade80 !important; }
+.mh-hero-sub {
+  font-size: 0.9rem; color: rgba(255,255,255,0.75) !important;
+  line-height: 1.7; margin-bottom: 1.75rem; max-width: 440px;
+}
+.mh-hero-sub strong { color: #a7f3d0 !important; font-weight: 600; }
+.mh-stat-pill {
+  background: rgba(255,255,255,0.09);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 12px; padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px;
+  backdrop-filter: blur(8px);
+}
+.mh-stat-pill-icon {
+  width: 34px; height: 34px;
+  background: rgba(255,255,255,0.1); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; flex-shrink: 0;
+}
+.mh-stat-pill-num {
+  font-family: 'Sora', sans-serif;
+  font-size: 1rem; font-weight: 800; color: #ffffff !important; line-height: 1;
+}
+.mh-stat-pill-label {
+  font-size: 0.62rem; color: rgba(255,255,255,0.65) !important;
+  text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px;
+}
+.mh-btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #16a34a; color: #ffffff !important; border: none;
+  border-radius: 10px; padding: 11px 24px;
+  font-weight: 700; font-size: 0.9rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  text-decoration: none; transition: all 0.22s;
+  box-shadow: 0 4px 16px rgba(22,163,74,0.35);
+}
+.mh-btn-primary:hover { background: #15803d; color: #ffffff !important; transform: translateY(-2px); }
+.mh-btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; color: rgba(255,255,255,0.88) !important;
+  border: 1.5px solid rgba(255,255,255,0.3);
+  border-radius: 10px; padding: 11px 24px;
+  font-weight: 600; font-size: 0.9rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  text-decoration: none; transition: all 0.22s;
+}
+.mh-btn-ghost:hover { background: rgba(255,255,255,0.1); color: #ffffff !important; border-color: rgba(255,255,255,0.5); }
+
+/* ── ROLE CARDS ─────────────────────────────────────────── */
+.role-card-v2 {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px; padding: 1.75rem 1.5rem;
+  height: 100%; transition: all 0.28s;
+}
+.role-card-v2:hover {
+  border-color: var(--primary); transform: translateY(-4px);
+  box-shadow: 0 12px 36px rgba(15,123,77,0.12);
+}
+.role-icon-wrap {
+  width: 52px; height: 52px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; margin-bottom: 1rem;
+}
+.role-icon-wrap.worker { background: #dcfce7; }
+.role-icon-wrap.doctor { background: #e0f2fe; }
+.role-icon-wrap.admin  { background: #fef3c7; }
+[data-theme="dark"] .role-icon-wrap.worker { background: rgba(22,163,74,0.15); }
+[data-theme="dark"] .role-icon-wrap.doctor { background: rgba(14,116,144,0.15); }
+[data-theme="dark"] .role-icon-wrap.admin  { background: rgba(217,119,6,0.15); }
+.role-card-v2-title { font-family: 'Sora', sans-serif; font-size: 1rem; font-weight: 800; color: var(--text); margin-bottom: 0.4rem; }
+.role-card-v2-desc  { font-size: 0.82rem; color: var(--text-muted); line-height: 1.65; margin-bottom: 1rem; }
+.role-card-v2-link  { font-size: 0.8rem; font-weight: 700; color: var(--primary); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+.role-card-v2-link:hover { text-decoration: underline; }
+
+/* ── FEATURE GRID ────────────────────────────────────────── */
+.feat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1rem 1.1rem;
+  display: flex; align-items: flex-start; gap: 0.85rem; transition: all 0.2s;
+}
+.feat-card:hover { border-color: var(--primary); background: var(--primary-light); transform: translateX(3px); }
+.feat-icon {
+  width: 38px; height: 38px; flex-shrink: 0;
+  background: var(--primary-light); border-radius: 9px;
+  display: flex; align-items: center; justify-content: center; font-size: 1rem;
+}
+[data-theme="dark"] .feat-icon { background: rgba(15,123,77,0.15); }
+.feat-card:hover .feat-icon { background: rgba(15,123,77,0.18); }
+.feat-title { font-size: 0.85rem; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.feat-desc  { font-size: 0.76rem; color: var(--text-muted); line-height: 1.5; }
+
+/* ── SECTION LABELS ─────────────────────────────────────── */
+.mh-section-eyebrow { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--primary); margin-bottom: 0.3rem; }
+.mh-section-title   { font-family: 'Sora', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--text); margin-bottom: 0.4rem; line-height: 1.25; }
+.mh-section-sub     { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.6; }
+
+/* ── HOW IT WORKS ────────────────────────────────────────── */
+.step-card { text-align: center; padding: 1.25rem 0.75rem; }
+.step-num {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, #16a34a, #0e7490);
+  color: white; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Sora', sans-serif; font-size: 1rem; font-weight: 800;
+  margin: 0 auto 0.75rem;
+}
+.step-title { font-family: 'Sora', sans-serif; font-size: 0.88rem; font-weight: 700; color: var(--text); margin-bottom: 0.3rem; }
+.step-desc  { font-size: 0.76rem; color: var(--text-muted); line-height: 1.55; }
+.step-connector {
+  position: absolute; top: 22px; left: calc(50% + 32px);
+  width: calc(100% - 64px); height: 2px;
+  background: linear-gradient(90deg, #16a34a, #0e7490); opacity: 0.2;
+}
+
+/* ── CTA BOTTOM ──────────────────────────────────────────── */
+.mh-cta-bottom {
+  background: linear-gradient(135deg, #0a2e1a 0%, #0c3547 100%);
+  border-radius: 18px; padding: 2.5rem 2rem;
+  text-align: center; margin-bottom: 1.5rem; position: relative; overflow: hidden;
+}
+.mh-cta-bottom::before {
+  content: ''; position: absolute; top: -60px; right: -60px;
+  width: 240px; height: 240px; background: rgba(255,255,255,0.03); border-radius: 50%;
+}
+.mh-cta-title { font-family: 'Sora', sans-serif; font-size: 1.6rem; font-weight: 800; color: #ffffff !important; margin-bottom: 0.5rem; position: relative; z-index: 1; }
+.mh-cta-sub   { font-size: 0.88rem; color: rgba(255,255,255,0.68) !important; margin-bottom: 1.75rem; position: relative; z-index: 1; }
+.mh-cta-btns  { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; position: relative; z-index: 1; }
+
+/* ── PROBLEM STRIP ───────────────────────────────────────── */
+.problem-strip {
+  background: #fef2f2; border: 1px solid #fecaca;
+  border-radius: 14px; padding: 1.1rem 1.5rem;
+  margin-bottom: 2.5rem; display: flex; align-items: flex-start; gap: 1rem;
+}
+[data-theme="dark"] .problem-strip { background: rgba(239,68,68,0.07); border-color: rgba(239,68,68,0.2); }
+.problem-strip-title { font-family: 'Sora', sans-serif; font-size: 0.9rem; font-weight: 800; color: #dc2626; margin-bottom: 0.25rem; }
+[data-theme="dark"] .problem-strip-title { color: #f87171; }
+.problem-strip-text { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; }
+
+
+/* ── Dark-bg sections: force white text in BOTH themes ── */
+.mh-hero .mh-hero-title,
+.mh-hero .mh-hero-sub,
+.mh-hero .mh-eyebrow,
+.mh-hero .mh-stat-pill-num,
+.mh-hero .mh-stat-pill-label,
+.mh-cta-bottom .mh-cta-title,
+.mh-cta-bottom .mh-cta-sub {
+  /* these sections always have a dark background — keep text white */
+  color: inherit;
+}
+/* Explicit overrides so dark-mode var(--text) doesn't apply inside hero */
+[data-theme="dark"] .mh-hero-title { color: #ffffff !important; }
+[data-theme="dark"] .mh-hero-sub   { color: rgba(255,255,255,0.78) !important; }
+[data-theme="dark"] .mh-hero-sub strong { color: #a7f3d0 !important; }
+[data-theme="dark"] .mh-eyebrow    { color: #86efac !important; }
+[data-theme="dark"] .mh-stat-pill-num   { color: #ffffff !important; }
+[data-theme="dark"] .mh-stat-pill-label { color: rgba(255,255,255,0.65) !important; }
+[data-theme="dark"] .mh-cta-title  { color: #ffffff !important; }
+[data-theme="dark"] .mh-cta-sub    { color: rgba(255,255,255,0.68) !important; }
+[data-theme="dark"] .problem-strip-text strong { color: var(--text); }
+
+@media (max-width: 767px) {
+  .mh-hero { flex-direction: column; padding: 2rem 1.5rem; min-height: auto; }
+  .mh-hero-right { width: 100%; grid-template-columns: 1fr 1fr; }
+  .step-connector { display: none; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<div class="mh-hero">
+  <div class="mh-hero-left">
+    <div class="mh-eyebrow">
+      <i class="bi bi-patch-check-fill"></i>
+      MCA Major Project · 2026
+    </div>
+    <h1 class="mh-hero-title">
+      One ID. Every State.<br>
+      <span>Health Records That</span><br>
+      Travel With You.
+    </h1>
+    <p class="mh-hero-sub">
+      India's <strong>450 million</strong> migrant workers deserve healthcare that doesn't restart at every state border.
+      MigrantHealth gives every worker a permanent digital health identity.
+    </p>
+    <div class="d-flex gap-3 flex-wrap">
+      <a href="{{ url_for('register') }}" class="mh-btn-primary">
+        <i class="bi bi-person-plus-fill"></i>
+        <span data-i18n="home_register_free">Get Started Free</span>
+      </a>
+      <a href="{{ url_for('login') }}" class="mh-btn-ghost">
+        <i class="bi bi-box-arrow-in-right"></i>
+        <span data-i18n="home_sign_in">Sign In</span>
+      </a>
+    </div>
+  </div>
+  <div class="mh-hero-right">
+    {% for icon, num, label in [('👷','450M+','Workers in India'),('🗺️','36','States & UTs'),('🤖','AI','Symptom Checker'),('🔒','DISHA','Compliant Consent'),('📱','PWA','Works Offline'),('🆓','Free','Always & Forever')] %}
+    <div class="mh-stat-pill">
+      <div class="mh-stat-pill-icon">{{ icon }}</div>
+      <div>
+        <div class="mh-stat-pill-num">{{ num }}</div>
+        <div class="mh-stat-pill-label">{{ label }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- PROBLEM STRIP -->
+<div class="problem-strip mb-4">
+  <div style="font-size:1.5rem; flex-shrink:0; margin-top:2px;">⚠️</div>
+  <div>
+    <div class="problem-strip-title">The Problem We're Solving</div>
+    <div class="problem-strip-text">
+      When a migrant worker arrives at a hospital in a new state, the doctor has <strong>zero medical history</strong> — no records, no allergies, no chronic conditions. Every visit starts from zero. This system fixes that.
+    </div>
+  </div>
+</div>
+
+<!-- THREE ROLES -->
+<div class="mb-4">
+  <div class="mh-section-eyebrow" data-i18n="home_for_everyone">For Everyone</div>
+  <div class="mh-section-title" data-i18n="home_who_title">Three Roles. One Platform.</div>
+  <div class="mh-section-sub">Every stakeholder in India's migrant healthcare ecosystem, served by one system.</div>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="role-card-v2">
+        <div class="role-icon-wrap worker">👷</div>
+        <div class="role-card-v2-title">Migrant Workers</div>
+        <div class="role-card-v2-desc">Register with just your phone number. Get a unique Worker ID and QR code. Your health history and scheme eligibility — always with you.</div>
+        <a href="{{ url_for('register') }}" class="role-card-v2-link">Register Now <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="role-card-v2">
+        <div class="role-icon-wrap doctor">🏥</div>
+        <div class="role-card-v2-title">Doctors &amp; Health Workers</div>
+        <div class="role-card-v2-desc">Search any worker by name or ID. Add records digitally. Request consent in one click. No paperwork — ever.</div>
+        <a href="{{ url_for('login') }}" class="role-card-v2-link" style="color:var(--teal)">Doctor Login <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="role-card-v2">
+        <div class="role-icon-wrap admin">🛡️</div>
+        <div class="role-card-v2-title">Government Administrators</div>
+        <div class="role-card-v2-desc">District-level health dashboards. Trend analytics. Worker counts by state. Export CSV reports. Full audit trail.</div>
+        <a href="{{ url_for('login') }}" class="role-card-v2-link" style="color:#d97706">Admin Portal <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="mb-4">
+  <div class="mh-section-eyebrow">Simple Process</div>
+  <div class="mh-section-title">How It Works in 4 Steps</div>
+  <div class="row g-3 text-center mt-1">
+    {% for num, icon, title, desc in [
+      ('1','bi-phone-fill','Register with Phone','Enter your name and phone. Verify with OTP. No email or documents needed.'),
+      ('2','bi-qr-code','Get Worker ID + QR','A unique MWK-YYYY-XXXXXX ID and QR code is generated instantly.'),
+      ('3','bi-shield-check-fill','Approve Doctor Access','When a doctor requests consent, approve or reject from your dashboard.'),
+      ('4','bi-journal-medical','Records Anywhere','Your doctor adds records. Next hospital in any state — it\'s all there.'),
+    ] %}
+    <div class="col-6 col-md-3 position-relative">
+      {% if not loop.last %}<div class="step-connector d-none d-md-block"></div>{% endif %}
+      <div class="step-card">
+        <div class="step-num">{{ num }}</div>
+        <div class="mb-2" style="font-size:1.6rem;"><i class="bi {{ icon }}" style="color:var(--primary)"></i></div>
+        <div class="step-title">{{ title }}</div>
+        <div class="step-desc">{{ desc }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- KEY FEATURES -->
+<div class="mb-4">
+  <div class="mh-section-eyebrow">Features</div>
+  <div class="mh-section-title">Built for Real-World Conditions</div>
+  <div class="mh-section-sub">Designed around the actual constraints of India's migrant workforce.</div>
+  <div class="row g-2">
+    {% for icon, title, desc in [
+      ('bi-phone-fill','Phone OTP Login','No email required. Workers log in with just their phone and 4-digit PIN.'),
+      ('bi-qr-code-scan','QR Emergency Card','Scan any worker\'s QR — blood group, allergies, emergency contact appear instantly.'),
+      ('bi-cpu-fill','AI Symptom Checker','Powered by Google Gemini. Understands English, Hindi and Kannada.'),
+      ('bi-graph-up','Disease Risk Predictor','6 occupational diseases scored by work type, state, age, and conditions.'),
+      ('bi-card-checklist','Govt. Scheme Matcher','Auto-matches workers to PM-JAY, ESIC, BOCW, e-Shram and more.'),
+      ('bi-shield-lock-fill','DISHA Consent Workflow','Doctors can only view records after the worker approves access.'),
+    ] %}
+    <div class="col-md-6 col-lg-4">
+      <div class="feat-card">
+        <div class="feat-icon"><i class="bi {{ icon }}" style="color:var(--primary)"></i></div>
+        <div>
+          <div class="feat-title">{{ title }}</div>
+          <div class="feat-desc">{{ desc }}</div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- BOTTOM CTA -->
+<div class="mh-cta-bottom">
+  <div class="mh-cta-title">Ready to get started?</div>
+  <div class="mh-cta-sub">Join the platform built to protect the health of India's most underserved workforce.</div>
+  <div class="mh-cta-btns">
+    <a href="{{ url_for('register') }}" class="mh-btn-primary">
+      <i class="bi bi-person-plus-fill"></i> Register as Worker
+    </a>
+    <a href="{{ url_for('login') }}" class="mh-btn-ghost">
+      <i class="bi bi-box-arrow-in-right"></i> Doctor / Admin Login
+    </a>
+  </div>
+</div>
+
+{% endblock %}
